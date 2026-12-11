@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beyond B2: German Healthcare Readiness · Prototype</title>
+<style>
+:root{--navy:#0B1F3A;--navy2:#142B4D;--navy3:#1F3A63;--teal:#0E9F8E;--teal-d:#0A7E71;--teal-l:#E2F5F2;--amber:#B86E00;--amber-m:#E39A1B;--amber-l:#FDF0D8;--steel:#3B6EA5;--steel-l:#E6EEF7;--ind:#5B5BD6;--ind-l:#ECECFB;--red:#B4382F;--red-l:#FBE9E7;--bg:#F3F5F8;--card:#fff;--line:#E1E6ED;--ink:#142238;--mute:#5B6B82;--r:14px;--serif:Georgia,'Iowan Old Style','Palatino Linotype',serif;--sans:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0 0 .4em;line-height:1.2;font-weight:600}
+h1,h2{font-family:var(--serif);letter-spacing:-.01em}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:clamp(22px,2.6vw,29px)}h3{font-size:17px}h4{font-size:14px}
+p{margin:0 0 .8em}a{color:var(--teal-d)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber-m);outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:13px}.xs{font-size:12px}.b{font-weight:600}
+/* top bar */
+.demo-strip{background:#071428;color:#B9C6DA;font-size:12px;text-align:center;padding:5px 12px}
+.demo-strip b{color:#F6C766;font-weight:600}
+.topbar{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 20px;position:sticky;top:0;z-index:50;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;background:none;border:0;color:#fff;padding:0}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--teal),#13C2AE);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:15px;color:#062a26}
+.brand-t{font-family:var(--serif);font-size:17px;line-height:1.1;text-align:left}
+.brand-t small{display:block;font-family:var(--sans);font-size:11px;color:#9FB2CF;font-weight:400}
+.sp{flex:1}
+.seg{display:inline-flex;background:var(--navy2);border-radius:999px;padding:3px;gap:2px}
+.seg button{background:none;border:0;color:#B9C6DA;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600}
+.seg button.on{background:#fff;color:var(--navy)}
+.tb-btn{background:none;border:1px solid #2D4670;color:#DCE5F3;border-radius:999px;padding:6px 12px;font-size:13px}
+.tb-btn:hover{background:var(--navy2)}
+.menu{position:relative}
+.menu-pop{position:absolute;right:0;top:110%;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 12px 40px rgba(11,31,58,.25);padding:8px;min-width:260px;z-index:60}
+.menu-pop button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:8px;font-size:14px}
+.menu-pop button:hover{background:var(--bg)}
+.menu-pop .hd{font-size:11px;color:var(--mute);padding:6px 10px 2px}
+/* shell */
+.shell{display:flex;min-height:calc(100vh - 100px)}
+.side{width:236px;background:var(--navy);color:#C9D5E8;padding:18px 12px;flex-shrink:0;position:sticky;top:52px;align-self:flex-start;height:calc(100vh - 52px);overflow:auto}
+.side .who{padding:10px 10px 16px;border-bottom:1px solid #20395F;margin-bottom:10px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--teal);color:#05302b;display:grid;place-items:center;font-weight:700;font-size:14px;flex-shrink:0}
+.nav-i{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#C9D5E8;padding:10px 12px;border-radius:10px;font-size:14px;text-align:left;margin-bottom:2px}
+.nav-i svg{width:18px;height:18px;flex-shrink:0;opacity:.85}
+.nav-i:hover{background:var(--navy2)}.nav-i.on{background:var(--navy3);color:#fff}
+.nav-i .dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--amber-m)}
+.main{flex:1;min-width:0;padding:28px clamp(16px,3vw,44px) 70px;max-width:1240px}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:8px}
+.crumb button{background:none;border:0;color:var(--teal-d);padding:0;font-size:13px}
+/* cards & bits */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.card.flat{background:var(--bg);border-style:dashed}
+.card.navy{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g32{grid-template-columns:1.6fr 1fr}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.btn{border:0;border-radius:10px;padding:11px 20px;font-weight:600;font-size:15px;background:var(--teal);color:#fff;display:inline-flex;gap:8px;align-items:center;transition:background .15s}
+.btn:hover{background:var(--teal-d)}.btn.sec{background:#fff;color:var(--navy);border:1px solid #C5CFDC}.btn.sec:hover{background:var(--bg)}
+.btn.dk{background:var(--navy)}.btn.dk:hover{background:var(--navy3)}.btn.sm{padding:7px 14px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:var(--teal-d);padding:0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--bg);color:var(--mute);border:1px solid var(--line);white-space:nowrap}
+.chip.teal{background:var(--teal-l);color:var(--teal-d);border-color:#BDE8E2}.chip.amber{background:var(--amber-l);color:var(--amber);border-color:#F4D79C}.chip.steel{background:var(--steel-l);color:var(--steel);border-color:#C6D8EC}
+.chip.red{background:var(--red-l);color:var(--red);border-color:#F1C4BF}.chip.navy{background:var(--navy);color:#fff;border-color:var(--navy)}.chip.ind{background:var(--ind-l);color:var(--ind);border-color:#D2D2F4}
+.tag-demo{font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-l);border:1px solid #F4D79C;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.pt{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;display:inline-block}
+.pt.lan{background:#E8ECF3;color:var(--navy)}.pt.dro{background:var(--teal-l);color:var(--teal-d)}.pt.inf{background:var(--ind-l);color:var(--ind)}
+.bar{height:9px;background:#E8EDF3;border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;border-radius:6px;background:var(--steel)}
+.bar>i.s{background:var(--teal)}.bar>i.d{background:var(--steel)}.bar>i.n{background:var(--amber-m)}
+.mrow{display:grid;grid-template-columns:minmax(120px,210px) 1fr 52px;gap:12px;align-items:center;margin:11px 0;font-size:14px}
+.mrow .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi{padding:18px}.kpi .n{font-family:var(--serif);font-size:34px;line-height:1;margin-bottom:6px}.kpi .l{font-size:13px;color:var(--mute)}
+.note{background:var(--steel-l);border-radius:10px;padding:10px 14px;font-size:13px;color:#2A4E7A}
+.note.amber{background:var(--amber-l);color:#7A4A00}
+.disc{font-size:12px;color:var(--mute);border-top:1px solid var(--line);margin-top:20px;padding-top:12px}
+details.dt{border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:10px}
+details.dt summary{padding:11px 14px;cursor:pointer;font-weight:600;font-size:14px;list-style:none}
+details.dt summary::-webkit-details-marker{display:none}
+details.dt summary:after{content:'+';float:right;color:var(--mute)}details.dt[open] summary:after{content:'–'}
+details.dt>div{padding:0 14px 14px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--line);background:#FAFBFD;position:sticky;top:0}
+table.t td{padding:11px 12px;border-bottom:1px solid #EEF1F5;vertical-align:middle}
+table.t tr.cl{cursor:pointer}table.t tr.cl:hover td{background:#F7FAFC}
+.tscroll{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+select,input[type=text],textarea{font:inherit;border:1px solid #C5CFDC;border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink)}
+textarea{width:100%;resize:vertical;min-height:78px}
+label.f{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:4px}
+/* welcome */
+.hero{background:radial-gradient(1200px 500px at 85% -10%,#1d4a7a 0,transparent 60%),var(--navy);color:#fff;padding:clamp(36px,6vw,76px) clamp(18px,5vw,64px) 56px}
+.hero h1{max-width:860px;font-size:clamp(34px,5.2vw,62px);margin-bottom:.35em}
+.hero .sub{font-family:var(--serif);font-size:clamp(18px,2.2vw,25px);color:#CFE4F0;max-width:760px;margin-bottom:.7em}
+.hero .sup{max-width:640px;color:#A9BAD3;margin-bottom:26px}
+.pcard{flex:1;min-width:230px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:18px;color:#fff;text-align:left;transition:.15s}
+.pcard:hover{background:rgba(255,255,255,.12)}.pcard.on{border-color:var(--teal);background:rgba(14,159,142,.18)}
+.pcard h3{font-size:18px;margin-bottom:4px}.pcard p{font-size:13px;color:#B9C8DE;margin:0}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;max-width:1000px;margin:0 auto}
+.s3{padding:20px 22px;position:relative}
+.s3 .no{width:36px;height:36px;border-radius:50%;background:var(--teal-l);color:var(--teal-d);display:grid;place-items:center;font-weight:700;margin-bottom:10px}
+.s3:not(:last-child):after{content:'';position:absolute;right:-6px;top:38px;width:26px;border-top:2px dashed #B7C4D6}
+.band{padding:44px clamp(18px,5vw,64px)}
+.quote{font-family:var(--serif);font-size:clamp(20px,2.4vw,27px);max-width:860px;margin:0 auto;text-align:center;line-height:1.35}
+/* flow & handoff */
+.hand{display:flex;gap:0;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;gap:8px;font-size:12px}
+.hand .st{display:flex;align-items:center;gap:6px;color:#94A2B6;font-weight:600}.hand .st.on{color:var(--teal-d)}
+.hand .st i{width:16px;height:16px;border-radius:50%;border:2px solid #C5CFDC;display:grid;place-items:center;font-size:10px;font-style:normal}
+.hand .st.on i{background:var(--teal);border-color:var(--teal);color:#fff}
+.hand .ar{color:#B7C4D6}
+.journey{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.jn{text-align:center;font-size:12px;font-weight:600;color:#94A2B6;position:relative;padding-top:20px}
+.jn:before{content:'';position:absolute;top:6px;left:0;right:0;border-top:3px solid #DDE4ED}
+.jn:after{content:'';position:absolute;top:0;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #C5CFDC}
+.jn.done{color:var(--teal-d)}.jn.done:before{border-color:var(--teal)}.jn.done:after{background:var(--teal);border-color:var(--teal)}
+.jn.cur{color:var(--navy)}.jn.cur:after{border-color:var(--amber-m);box-shadow:0 0 0 4px var(--amber-l)}
+/* blueprint */
+.bp{border:1.5px solid #B7D9D3;background:linear-gradient(180deg,#F5FCFB,#fff);border-radius:16px;padding:0;overflow:hidden}
+.bp-h{background:var(--teal);color:#fff;padding:14px 22px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.bp-b{padding:6px 22px 20px}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:4px 18px;padding:9px 0;border-bottom:1px solid #E5EFED;font-size:14px}
+.kv:last-child{border:0}.kv dt{color:var(--mute);font-weight:600}.kv dd{margin:0}
+.sw{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:18px 0;font-size:13px}
+.sw .box{padding:8px 14px;border-radius:10px;font-weight:700}
+.sw .pipe{flex:0 0 70px;height:2px;background:repeating-linear-gradient(90deg,var(--teal) 0 6px,transparent 6px 11px);position:relative}
+/* assessment */
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:9px;font-size:15px;transition:.12s}
+.opt:hover{border-color:#9DB4D1;background:#FAFCFE}.opt.sel{border-color:var(--teal);background:var(--teal-l)}
+.opt .en{display:block;font-size:13px;color:var(--mute);margin-top:4px;font-style:italic}
+.opt.ok{border-color:var(--teal);background:var(--teal-l)}.opt.no{border-color:#E6B2AD;background:var(--red-l)}
+.lis{background:var(--navy);color:#fff;border-radius:14px;padding:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.play{width:52px;height:52px;border-radius:50%;background:var(--teal);border:0;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.wave{display:flex;gap:3px;align-items:center;height:30px}.wave i{width:3px;background:#5B7BA6;border-radius:2px;display:block}
+.prog{height:6px;background:#E3E8EF;border-radius:4px;overflow:hidden}.prog>i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.spin{width:44px;height:44px;border:4px solid var(--teal-l);border-top-color:var(--teal);border-radius:50%;animation:sp 0.9s linear infinite;margin:0 auto 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* room */
+.room{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:16px;align-items:start}
+.scene{border-radius:16px;overflow:hidden;position:relative;background:linear-gradient(#cfe0ea,#e7edf1);height:180px;border:1px solid var(--line)}
+.scene svg{width:100%;height:100%;display:block}
+.scene .tl{position:absolute;left:12px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.chat{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:12px;display:flex;flex-direction:column}
+.log{padding:16px;max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.msg{max-width:86%;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg .who{font-size:11px;color:var(--mute);font-weight:700;margin-bottom:3px}
+.msg .bub{padding:10px 14px;border-radius:14px;background:#EEF2F7;font-size:15px}
+.msg.you{align-self:flex-end;text-align:left}.msg.you .bub{background:var(--navy);color:#fff;border-bottom-right-radius:4px}.msg.you .who{text-align:right}
+.msg.pt .bub{border-bottom-left-radius:4px}.msg.col .bub{background:var(--ind-l);border-bottom-left-radius:4px}
+.msg.sys{align-self:center;max-width:100%;text-align:center}.msg.sys .bub{background:var(--amber-l);color:#7A4A00;font-size:13px}
+.msg .en{font-size:13px;color:var(--mute);margin-top:4px;font-style:italic}.msg.you .en{color:#AFC1DB}
+.typing{display:inline-flex;gap:4px;padding:12px 14px;background:#EEF2F7;border-radius:14px;align-self:flex-start}
+.typing i{width:7px;height:7px;border-radius:50%;background:#8393AB;animation:bl 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.resp{border-top:1px solid var(--line);padding:16px;background:#FAFBFD;border-radius:0 0 16px 16px}
+.trlink{background:none;border:0;color:var(--steel);font-size:12px;padding:0;text-decoration:underline}
+.steps-d{display:flex;gap:6px;margin:6px 0 2px}.steps-d i{flex:1;height:5px;border-radius:3px;background:#DDE4ED}.steps-d i.d{background:var(--teal)}.steps-d i.c{background:var(--amber-m)}
+.ev{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #EEF1F5;font-size:14px}.ev:last-child{border:0}
+.ev .m{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;flex-shrink:0}
+.m.ok{background:var(--teal-l);color:var(--teal-d)}.m.warn{background:var(--amber-l);color:var(--amber)}.m.info{background:#E8ECF3;color:var(--navy)}
+.ev q{color:var(--mute);font-style:italic;display:block;font-size:13px;margin-top:2px;quotes:none}
+.todo{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #EEF1F5;flex-wrap:wrap}.todo:last-child{border:0}
+.todo .ck{width:26px;height:26px;border-radius:50%;border:2px solid #C5CFDC;background:#fff;display:grid;place-items:center;flex-shrink:0;color:#fff}
+.todo.done .ck{background:var(--teal);border-color:var(--teal)}
+.modal-bg{position:fixed;inset:0;background:rgba(7,20,40,.55);z-index:100;display:grid;place-items:center;padding:16px}
+.modal{background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:26px}
+.chipbtn{background:#fff;border:1.5px solid #C5CFDC;border-radius:10px;padding:9px 13px;margin:0 8px 8px 0;font-size:14px;text-align:left}
+.chipbtn:hover{border-color:var(--teal)}.chipbtn.used{background:var(--teal-l);border-color:var(--teal);color:var(--teal-d)}
+.rep{background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px;max-width:860px}
+.rep h2{border-bottom:3px solid var(--teal);padding-bottom:8px}
+.toggle{width:42px;height:24px;background:#C5CFDC;border-radius:12px;position:relative;border:0;padding:0;flex-shrink:0}.toggle:after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}.toggle.on{background:var(--teal)}.toggle.on:after{left:21px}
+.loop{display:flex;flex-wrap:wrap;gap:10px}
+.lp{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;position:relative}
+.lp b{display:block;margin:4px 0 2px;font-size:14px}
+@media (max-width:980px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}.g32,.room{grid-template-columns:1fr}.steps3{grid-template-columns:1fr}.s3:after{display:none}}
+@media (max-width:860px){.topbar{position:static}.shell{flex-direction:column}.side{width:100%;height:auto;position:sticky;top:0;z-index:40;display:flex;overflow-x:auto;padding:8px;gap:4px}.side .who{display:none}.nav-i{white-space:nowrap;width:auto;margin:0}.main{padding:20px 14px 60px}.topbar{top:0}}
+@media (max-width:620px){.g2,.g3,.g4{grid-template-columns:1fr}.mrow{grid-template-columns:1fr 46px}.mrow .bar{grid-column:1/3;order:3}.kv{grid-template-columns:1fr}.journey{font-size:10px}.msg{max-width:94%}.topbar{padding:8px 12px;gap:8px}.brand-t small{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.topbar,.demo-strip,.side,.noprint{display:none!important}.main{padding:0}.rep{border:0}body{background:#fff}}
+
+.hero{position:relative;overflow:hidden}
+.hero-vis{display:none}
+@media (min-width:1320px){.hero-vis{display:block;position:absolute;right:clamp(18px,5vw,64px);top:120px;width:360px}}
+.hv{background:rgba(255,255,255,.96);color:var(--ink);border-radius:16px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.hv .m{font-size:14px;padding:9px 12px;border-radius:12px;margin:8px 0;max-width:88%}
+.hv .p{background:#EEF2F7}.hv .y{background:var(--navy);color:#fff;margin-left:auto}
+.hv .t{font-size:11px;color:var(--mute);font-weight:700}
+table.t td:first-child{white-space:nowrap}
+</style></head><body><div id="app"></div><script>
+'use strict';
+/* ===== Utilities ===== */
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+const clip=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const band=v=>v>=75?{k:'s',l:'Strong foundation',c:'teal'}:v>=62?{k:'d',l:'Developing',c:'steel'}:{k:'n',l:'Needs practice',c:'amber'};
+const sBand=l=>l==='Needs practice'?'n':l==='Developing'?'d':'s';
+const sChip=l=>l==='Needs practice'?'amber':l==='Developing'?'steel':'teal';
+
+/* ===== Element detectors for handover / summary steps (normalised text) ===== */
+const EL={
+ nurse:{
+  sym:{l:'the symptom (dizziness)',re:/schwindel|schwindlig|schwarz vor augen/},
+  onset:{l:'when it started',re:/seit (gestern|heute|dem|einigen|zwei|drei|\d)|gestern|vor (einer|zwei|drei) (stunde|tag)/},
+  new:{l:'the new information (worse / vision going dark)',re:/schlimmer|schwarz vor augen|verschlechter|ausserdem|zusaetzlich/},
+  status:{l:'the patient\'s current status (seated / safe)',re:/sitzt|sitzen|setz|liegt|bleibt|ruhig/},
+  req:{l:'a clear request for instructions',re:/wie soll (ich|wir)|was soll ich|koennen sie|kommen sie|bitte kommen|sagen sie mir|wie gehe ich|anweisung|ich brauche/}
+ },
+ physio:{
+  pat:{l:'who the patient is',re:/schneider|patientin/},
+  ex:{l:'which exercise was involved',re:/uebung|beinstreck|strecken|bein/},
+  pain:{l:'the pain report',re:/schmerz|wehtut|tut weh/},
+  action:{l:'what you did (stopped / explained again)',re:/gestoppt|beendet|aufgehoert|unterbrochen|pausiert|stopp|langsam|erklaert|angepasst/},
+  req:{l:'a clear request to the supervising therapist',re:/ansehen|anschauen|pruefen|untersuchen|besprechen|weitermachen|wie sollen wir|koennen sie|bitte kommen|einschaetzung|wie soll ich/}
+ }};
+function elems(prof,text){const t=norm(text),o={};for(const k in EL[prof])o[k]=EL[prof][k].re.test(t);return o}
+const elQ=n=>n>=4?2:n>=2?1:0;
+const cnt=o=>Object.values(o).filter(Boolean).length;
+const T=(re,t)=>re.test(norm(t));
+
+/* ===== Profession content ===== */
+const P={};
+P.nurse={
+ key:'nurse',label:'Nursing',name:'Ananya Sharma',first:'Ananya',role:'Nurse',lid:'N-01',week:1,
+ lang:{reading:84,listening:72,writing:80,speaking:74},
+ comm:[['Patient interaction','Developing'],['Asking follow-up questions','Needs practice'],['Explaining care','Developing'],['Professional handover','Needs practice'],['Responding to new information','Needs practice']],
+ baseInsight:'You show a good foundation in written German. Your next development opportunity is using spoken German spontaneously, especially when a patient introduces new information or needs further explanation.',
+ gaps:['Asking follow-up questions','Responding to new information','Professional handover'],
+ bp:{title:'Understanding a patient\'s changing concern',ctx:'Home-care visit',focus:'Listening and follow-up questioning',sec:'Explaining next steps and professional communication',
+  scen:'An elderly patient reports dizziness when standing.',newinfo:'The patient adds that the symptom is recent and worsening.',actions:'Listen, clarify, ask relevant questions, communicate an appropriate next step.',
+  evid:'Comprehension, spoken response, question relevance, clarity and response to new information.',evalu:'Language and communication rubric; clinical content reviewed by a qualified nursing expert.',
+  why:'Your baseline suggests that you can understand written German reasonably well, but you would benefit from practising spontaneous spoken interaction and clarifying unfamiliar information.',
+  skills:['Listening to unfamiliar symptom descriptions','Asking relevant follow-up questions','Responding to new patient information','Passing on a concise handover'],
+  captures:['Which response you chose or typed at each decision point','Whether you asked a clarifying question','How you reacted when new information appeared','Which handover elements you included'],
+  id:'BP-N-0007',dec:4,rubric:['Understanding patient statements','Asking relevant follow-up questions','Clarity of spoken response','Responding to new information','Communicating with a colleague']},
+ roomTitle:'A home-care visit in Hamburg',
+ next:{title:'Communicating a change in a patient\'s condition to a senior nurse',ctx:'Ward handover',focus:'Structured handover and escalation',scen:'You notice a change in a patient\'s condition during your shift and must report it to the senior nurse.'},
+ dims:['Understanding patient statements','Asking relevant follow-up questions','Clarity of spoken response','Responding to new information','Communicating with a colleague'],
+ plan:[
+  {t:'Practise listening to patient descriptions',min:10,wk:'Week 1',kind:'mcq',set:'listen'},
+  {t:'Complete a short German follow-up-question activity',min:10,wk:'Week 1',kind:'mcq',set:'follow'},
+  {t:'Practise a structured nursing handover',min:12,wk:'Week 2',kind:'seq',set:'seq'},
+  {t:'Complete the next recommended Situation Room',min:15,wk:'Week 2',kind:'next'}],
+ sets:{
+  listen:{title:'Listening to patient descriptions',intro:'Read each statement as if you had just heard it, then answer.',items:[
+   {tr:'„Ich habe seit drei Tagen Husten, und nachts kann ich nicht gut schlafen."',q:'Was berichtet die Patientin?',o:['Husten seit drei Tagen und schlechter Schlaf','Husten seit drei Wochen','Fieber und Kopfschmerzen','Rückenschmerzen nach dem Aufstehen'],c:0},
+   {tr:'„Mir ist morgens oft übel, und ich habe keinen Appetit."',q:'Was ist das Hauptproblem?',o:['Schlafstörungen am Abend','Übelkeit am Morgen und kein Appetit','Schmerzen beim Gehen','Atemnot beim Treppensteigen'],c:1}]},
+  follow:{title:'Follow-up questions',intro:'Choose the follow-up question that helps you understand most.',items:[
+   {tr:'Patient: „Ich habe seit gestern Bauchschmerzen."',q:'Welche Nachfrage ist am hilfreichsten?',o:['Haben Sie heute schon gefrühstückt?','Das ist sicher nicht schlimm, oder?','Wo genau tut es weh, und ist der Schmerz gleich geblieben?'],c:2},
+   {tr:'Patient: „Mir ist heute komisch."',q:'Welche Nachfrage ist am hilfreichsten?',o:['Dann ruhen Sie sich aus.','Was meinen Sie mit „komisch"? Können Sie das genauer beschreiben?','Wer hat Ihnen das gesagt?'],c:1}]},
+  seq:{title:'A structured handover',intro:'Tap the sentences in the order you would say them to a colleague.',chips:['Ich rufe wegen Herrn Becker an.','Er hat Schwindel beim Aufstehen.','Seit heute Morgen ist es schlimmer.','Er sitzt jetzt auf dem Sofa.','Wie soll ich weiter vorgehen?'],lab:['Who and why','Symptom','What changed','Current status','Request']}},
+ baseC:{prompt:'Ich verstehe nicht, warum ich diese Tabletten nehmen muss.',promptEn:'I don\'t understand why I have to take these tablets.',q:'What is the most appropriate communication response?',
+  o:[{de:'Das hat die Ärztin so entschieden. Nehmen Sie sie einfach.',en:'The doctor decided that. Just take them.',q:0},
+     {de:'Ich verstehe, dass das unklar ist. Was genau möchten Sie wissen? Die Ärztin kann Ihnen die Gründe genau erklären, und ich frage sie gern für Sie.',en:'I understand that this is unclear. What exactly would you like to know? The doctor can explain the reasons, and I\'m happy to ask her for you.',q:2},
+     {de:'Das ist nicht so wichtig. Es sind nur Tabletten.',en:'That isn\'t important. They\'re just tablets.',q:0}]}
+};
+P.physio={
+ key:'physio',label:'Physiotherapy',name:'Rahul Patil',first:'Rahul',role:'Physiotherapist',lid:'P-01',week:2,
+ lang:{reading:80,listening:76,writing:73,speaking:78},
+ comm:[['Initial consultation','Developing'],['Explaining exercises','Needs practice'],['Understanding patient feedback','Developing'],['Rephrasing instructions','Needs practice'],['Progress discussion','Developing']],
+ baseInsight:'You show a good foundation in spoken German. Your next development opportunity is explaining exercises step by step and rephrasing instructions when a patient has not understood.',
+ gaps:['Explaining exercises','Rephrasing instructions'],
+ bp:{title:'Explaining an exercise and responding to patient feedback',ctx:'Outpatient rehabilitation session after a knee injury',focus:'Giving clear instructions and rephrasing',sec:'Understanding patient feedback and communicating discomfort to the supervising therapist',
+  scen:'Frau Schneider is attending a rehabilitation session after a knee injury.',newinfo:'The patient reports pain during the exercise and then misunderstands an instruction.',actions:'Greet, explain the exercise, clarify the pain report, rephrase the instruction, summarise and inform the supervising therapist.',
+  evid:'Instruction clarity, comprehension of patient feedback, response to discomfort, rephrasing and summary quality.',evalu:'Language and communication rubric; content reviewed by a qualified physiotherapy expert.',
+  why:'Your baseline suggests that you speak German fluently in general conversation, but you would benefit from practising step-by-step exercise explanations and rephrasing when a patient has not understood.',
+  skills:['Giving short, clear exercise instructions','Understanding patient feedback','Responding to reported discomfort','Rephrasing without repeating'],
+  captures:['How you explained the exercise','How you responded to the pain report','Whether you rephrased or repeated an instruction','Which elements your summary for the supervising therapist included'],
+  id:'BP-P-0003',dec:5,rubric:['Giving clear exercise instructions','Understanding patient feedback','Responding to discomfort','Rephrasing instructions','Summarising and escalating']},
+ roomTitle:'A rehabilitation session in Hamburg',
+ next:{title:'Responding to a patient\'s discomfort and informing the supervising therapist',ctx:'Rehabilitation clinic',focus:'Clarifying discomfort and structured escalation',scen:'A patient reports increasing discomfort during a session and you must report it to the supervising therapist.'},
+ dims:['Giving clear exercise instructions','Understanding patient feedback','Responding to discomfort','Rephrasing instructions','Summarising and escalating'],
+ plan:[
+  {t:'Practise listening to patients describing discomfort',min:10,wk:'Week 2',kind:'mcq',set:'listen'},
+  {t:'Complete a short clarifying-question activity',min:10,wk:'Week 2',kind:'mcq',set:'follow'},
+  {t:'Practise rephrasing an instruction in four steps',min:12,wk:'Week 3',kind:'seq',set:'seq'},
+  {t:'Complete the next recommended Situation Room',min:15,wk:'Week 3',kind:'next'}],
+ sets:{
+  listen:{title:'Listening to patient feedback',intro:'Read each statement as if you had just heard it, then answer.',items:[
+   {tr:'„Wenn ich das Bein strecke, spüre ich ein Ziehen hinten im Oberschenkel."',q:'Wo spürt die Patientin das Ziehen?',o:['Vorne am Knie','Hinten im Oberschenkel','In der Wade','Im Rücken'],c:1},
+   {tr:'„Die Übung ist okay, aber ich weiß nicht, wie oft ich sie machen soll."',q:'Was ist unklar?',o:['Wie oft sie die Übung machen soll','Welche Übung sie machen soll','Wo sie die Übung machen soll','Warum die Übung wichtig ist'],c:0}]},
+  follow:{title:'Clarifying questions',intro:'Choose the question that helps you understand most.',items:[
+   {tr:'Patient: „Das fühlt sich komisch an."',q:'Welche Nachfrage ist am hilfreichsten?',o:['Das ist normal.','Was genau fühlt sich komisch an – Schmerz, Spannung oder etwas anderes?','Dann hören wir auf und gehen nach Hause.'],c:1},
+   {tr:'Patient: „Ich habe die Übung zu Hause nicht gemacht."',q:'Welche Nachfrage ist am hilfreichsten?',o:['Dann bringt die Therapie nichts.','Warum nicht? Das ist doch einfach.','Was hat es Ihnen schwer gemacht? War die Anleitung unklar?'],c:2}]},
+  seq:{title:'Rephrasing an instruction',intro:'Tap the sentences in the order you would say them.',chips:['Das war vielleicht nicht klar. Ich erkläre es noch einmal.','Ich mache es einmal vor.','Jetzt versuchen Sie es bitte langsam.','Können Sie mir sagen, was Sie jetzt machen?'],lab:['Acknowledge','Demonstrate','Patient tries','Check understanding']}},
+ baseC:{prompt:'Ich habe die Übung gestern gemacht, aber ich glaube, ich habe sie falsch verstanden.',promptEn:'I did the exercise yesterday, but I think I misunderstood it.',q:'What is the most appropriate communication response?',
+  o:[{de:'Dann machen Sie sie einfach öfter.',en:'Then just do it more often.',q:0},
+     {de:'Das ist egal. Machen Sie einfach weiter.',en:'That doesn\'t matter. Just carry on.',q:0},
+     {de:'Zeigen Sie mir bitte, wie Sie sie gemacht haben. Dann erkläre ich sie noch einmal Schritt für Schritt.',en:'Please show me how you did it. Then I\'ll explain it again step by step.',q:2}]}
+};
+/* German practice (retention) — shared */
+const PRACTICE={
+ nurse:[
+  {id:'r',skill:'Reading',t:'Hinweise am Krankenbett',min:5,kind:'mcq',set:{title:'Reading: a bedside notice',intro:'Lesen Sie den Hinweis.',items:[{tr:'„Bitte klingeln Sie, wenn Sie Hilfe beim Aufstehen brauchen. Stehen Sie nicht allein auf."',q:'Was soll der Patient tun, wenn er Hilfe braucht?',o:['Allein aufstehen','Klingeln','Das Fenster öffnen','Warten bis morgen'],c:1}]}},
+  {id:'l',skill:'Listening',t:'Patientenaussagen verstehen',min:6,kind:'mcq',set:{title:'Listening: patient statements',intro:'Transcript shown in place of audio in this prototype.',items:[{tr:'„Ich habe heute Nacht schlecht geschlafen, und mein Rücken tut weh."',q:'Was berichtet der Patient?',o:['Er hat gut geschlafen','Er hat schlecht geschlafen und Rückenschmerzen','Er hat Kopfschmerzen','Er hat Hunger'],c:1}]}},
+  {id:'w',skill:'Writing',t:'Kurze Pflegenotiz schreiben',min:8,kind:'prev'},{id:'s',skill:'Speaking',t:'Patientengespräch üben',min:8,kind:'prev'}],
+ physio:[
+  {id:'r',skill:'Reading',t:'Übungsplan lesen',min:5,kind:'mcq',set:{title:'Reading: an exercise plan',intro:'Lesen Sie den Übungsplan.',items:[{tr:'„Machen Sie die Übungen zweimal täglich, je zehn Wiederholungen. Bei starken Schmerzen bitte pausieren."',q:'Wie oft soll der Patient die Übungen machen?',o:['Einmal pro Woche','Zweimal täglich','Nur bei Schmerzen','Dreimal täglich'],c:1},{tr:'(derselbe Text)',q:'Was soll er bei starken Schmerzen tun?',o:['Schneller machen','Pausieren','Mehr Wiederholungen','Nichts'],c:1}]}},
+  {id:'l',skill:'Listening',t:'Patientenfeedback verstehen',min:6,kind:'mcq',set:{title:'Listening: patient feedback',intro:'Transcript shown in place of audio in this prototype.',items:[{tr:'„Heute geht es besser, aber beim Treppensteigen zieht es noch im Knie."',q:'Wann spürt die Patientin noch etwas?',o:['Beim Sitzen','Beim Treppensteigen','Beim Schlafen','Beim Essen'],c:1}]}},
+  {id:'w',skill:'Writing',t:'Kurzen Behandlungsbericht schreiben',min:8,kind:'prev'},{id:'s',skill:'Speaking',t:'Übungen erklären',min:8,kind:'prev'}]
+};
+/* ===== Baseline shared tasks ===== */
+const BASE={
+ A:{tr:'Guten Morgen. Ich habe seit gestern Schmerzen im rechten Knie. Besonders beim Gehen wird es schlimmer.',q:'Was berichtet der Patient hauptsächlich?',qen:'What is the patient mainly reporting?',
+   o:[{de:'Schmerzen in der linken Schulter',en:'Pain in the left shoulder'},{de:'Schmerzen im rechten Knie, die beim Gehen schlimmer werden',en:'Pain in the right knee that worsens when walking'},{de:'Schwindel beim Aufstehen',en:'Dizziness when standing'},{de:'Schlafprobleme',en:'Difficulty sleeping'}],c:1},
+ B:{q:'Ein Patient sagt: „Ich mache mir Sorgen wegen des Eingriffs morgen."',qen:'A patient says they are worried about an upcoming procedure. How would you respond in German?',
+   sample:'Ich verstehe, dass Sie sich Sorgen machen. Was beunruhigt Sie am meisten? Die Ärztin erklärt Ihnen den Ablauf gern noch einmal, und Sie können mir jederzeit Fragen stellen.'}
+};
+function evalB(text){const t=norm(text);const e={empathy:/verstehe|sorgen|angst|beunruhig|nachvollzieh|normal/.test(t),ask:/was beunruhigt|was macht ihnen|wovor|welche fragen|was genau|moechten sie wissen|haben sie fragen/.test(t)&&/\?/.test(t)||/was (genau )?(beunruhigt|macht)/.test(t),offer:/erklaer|aerztin|arzt|informier|ablauf|fragen stellen|gespraech/.test(t)};return e}
+
+/* ===== Rooms ===== */
+const ROOM={};
+const th=(re,t)=>re.test(norm(t));
+ROOM.nurse={
+ intro:{setting:'A home-care visit in Hamburg',who:'Herr Becker, 81, lives alone and receives regular home-care visits.',you:'You are Ananya, visiting as a nurse.',colleague:'Frau Keller is the senior colleague you can reach by phone.',
+  notes:['Communication simulation only — it does not test clinical decisions or diagnose.','If a patient\'s condition seems to change, follow your workplace protocol and inform a colleague.'],
+  open:{de:'Guten Morgen. Schön, dass Sie da sind.',en:'Good morning. Nice that you\'re here.'},pname:'Herr Becker',scene:'becker'},
+ labels:['Opening','The concern','New information','Handover'],
+ steps:[
+  {prompt:{de:'Begrüßen Sie Herrn Becker und stellen Sie sich vor.',en:'Greet Herr Becker and introduce yourself.'},
+   opts:[
+    {de:'Hallo. Ich habe nicht viel Zeit, wir machen schnell weiter.',en:'Hello. I don\'t have much time, let\'s get on quickly.',q:0,r:{de:'Ach so … na gut. Mir geht es heute nicht so gut.',en:'Oh … well, alright. I\'m not feeling so well today.'},ev:'Your opening was abrupt and did not introduce you.'},
+    {de:'Guten Morgen, Herr Becker. Mein Name ist Ananya Sharma, ich bin Pflegefachkraft. Wie geht es Ihnen heute?',en:'Good morning, Mr Becker. My name is Ananya Sharma, I\'m a nurse. How are you today?',q:2,r:{de:'Guten Morgen, Frau Sharma. Danke der Nachfrage. Ehrlich gesagt geht es mir nicht so gut.',en:'Good morning, Ms Sharma. Thanks for asking. Honestly, I\'m not feeling so well.'},ev:'You introduced yourself by name and role and asked how Herr Becker was.'},
+    {de:'Guten Morgen. Wie geht es Ihnen?',en:'Good morning. How are you?',q:1,r:{de:'Guten Morgen. Entschuldigung, wer sind Sie eigentlich? Mir geht es heute nicht so gut.',en:'Good morning. Sorry, who are you actually? I\'m not feeling so well today.'},ev:'You greeted politely and asked how he was, but did not introduce yourself.'}],
+   typed:t=>{const i=th(/ich bin|mein name|ich heisse/,t),g=th(/guten (morgen|tag)|hallo|moin/,t),w=th(/wie geht|wie fuehlen/,t);return i&&(g||w)?2:(g||i||w)?1:0}},
+  {line:{de:'Mir ist schwindelig, wenn ich aufstehe.',en:'I feel dizzy when I stand up.'},prompt:{de:'Reagieren Sie auf die Sorge des Patienten.',en:'Respond to the patient\'s concern.'},
+   opts:[
+    {de:'Das ist nicht wichtig. Wir machen jetzt weiter.',en:'That isn\'t important. Let\'s carry on.',q:0,r:{de:'Aber es ist mir wichtig! Seit heute Morgen ist es schlimmer. Mir wird auch kurz schwarz vor Augen.',en:'But it matters to me! It has been worse since this morning. My vision also briefly goes dark.'},ev:'You dismissed the concern, so the patient had to volunteer the new information himself.'},
+    {de:'Seit wann haben Sie diesen Schwindel? Ist noch etwas dazugekommen?',en:'Since when have you had this dizziness? Has anything else come up?',q:2,r:{de:'Seit gestern Abend, glaube ich. Heute Morgen ist es schlimmer. Und mir wird auch kurz schwarz vor Augen.',en:'Since yesterday evening, I think. It\'s worse this morning. And my vision also briefly goes dark.'},ev:'You asked a relevant follow-up question (“Seit wann …?”), which drew out more information.'},
+    {de:'Das tut mir leid. Setzen Sie sich bitte erst einmal.',en:'I\'m sorry to hear that. Please sit down first.',q:1,r:{de:'Danke, das ist nett. Seit heute Morgen ist es schlimmer, und mir wird auch kurz schwarz vor Augen.',en:'Thank you, that\'s kind. It has been worse since this morning, and my vision also briefly goes dark.'},ev:'You showed concern but did not ask when it started or what else was happening.'},
+    {de:'Stehen Sie einfach schneller auf.',en:'Just stand up faster.',q:0,r:{de:'Schneller? Das geht nicht! Seit heute Morgen ist es schlimmer. Mir wird auch kurz schwarz vor Augen.',en:'Faster? That doesn\'t work! It has been worse since this morning. My vision also briefly goes dark.'},ev:'Your reply did not engage with the symptom and could have put the patient at risk.'}],
+   typed:t=>th(/seit wann|wie lange|wann hat|noch etwas|sonst noch|andere beschwerden|was noch|haben sie noch/,t)?2:th(/setzen|tut mir leid|erzaehlen|beschreiben|genauer|\?/,t)?1:0},
+  {prompt:{de:'Der Patient hat neue Informationen genannt. Wie reagieren Sie?',en:'The patient has given you new information. How do you respond?'},
+   opts:[
+    {de:'Okay. Dann machen wir einfach weiter.',en:'Okay. Let\'s just carry on.',q:0,r:{de:'Haben Sie mich gehört? Mir wird schwarz vor Augen! Das ist doch nicht normal.',en:'Did you hear me? My vision goes dark! That isn\'t normal.'},ev:'You did not respond to the new information.'},
+    {de:'Danke, dass Sie mir das sagen. Bitte bleiben Sie sitzen und stehen Sie nicht allein auf. Ich informiere sofort eine Kollegin, so wie es unser Protokoll vorsieht.',en:'Thank you for telling me. Please stay seated and don\'t get up alone. I\'ll inform a colleague straight away, as our protocol requires.',q:2,r:{de:'Ja, bitte. Ich bleibe lieber sitzen. Danke, dass Sie das ernst nehmen.',en:'Yes, please. I\'d rather stay seated. Thank you for taking this seriously.'},ev:'You acknowledged the new information, kept the patient seated and said you would inform a colleague per protocol.'},
+    {de:'Oh, das klingt unangenehm. Bleiben Sie bitte ruhig sitzen.',en:'Oh, that sounds unpleasant. Please stay seated.',q:1,r:{de:'Gut, ich bleibe sitzen. Aber was soll ich jetzt tun?',en:'Fine, I\'ll stay seated. But what should I do now?'},ev:'You acknowledged the new information but did not say that you would inform a colleague.'},
+    {de:'Gehen Sie ein bisschen im Zimmer umher, das hilft bestimmt.',en:'Walk around the room a bit, that will surely help.',q:0,r:{de:'Umhergehen? Ich habe Angst zu stürzen. Das möchte ich lieber nicht.',en:'Walk around? I\'m afraid of falling. I\'d rather not.'},ev:'Your reply suggested walking around, which does not follow protocol when a patient reports this. The simulation scores your communication, not clinical advice.'}],
+   typed:t=>{const a=th(/setzen|sitzen|bleiben sie|nicht (allein )?aufstehen/,t),e=th(/kollegin|kollege|aerztin|arzt|protokoll|melden|weitergeben|informier|bescheid/,t);return a&&e?2:(a||e)?1:0}},
+  {col:true,sys:{de:'Sie rufen Ihre erfahrene Kollegin, Frau Keller, an. Geben Sie die Sorge des Patienten weiter.',en:'You phone your senior colleague, Frau Keller. Pass on the patient\'s concern.'},prompt:{de:'Was sagen Sie Frau Keller?',en:'What do you say to Frau Keller?'},handover:true,
+   opts:[
+    {de:'Frau Keller, Herr Becker hat Schwindel beim Aufstehen, seit gestern. Können Sie kommen?',en:'Frau Keller, Herr Becker has dizziness when standing up, since yesterday. Can you come?'},
+    {de:'Frau Keller, ich rufe wegen Herrn Becker an. Er hat Schwindel beim Aufstehen, seit gestern Abend, heute Morgen ist es schlimmer, und ihm wird kurz schwarz vor Augen. Er sitzt jetzt. Wie soll ich vorgehen?',en:'Frau Keller, I\'m calling about Herr Becker. He has dizziness when standing up since yesterday evening, it\'s worse this morning, and his vision briefly goes dark. He is seated now. How should I proceed?'},
+    {de:'Frau Keller, Herr Becker ist ein bisschen schwindelig. Ist das okay so?',en:'Frau Keller, Herr Becker is a bit dizzy. Is that okay?'}],
+   cr:[{de:'Das klingt nicht dringend. Aber was genau ist denn los? Ich brauche mehr Informationen.',en:'That doesn\'t sound urgent. But what exactly is going on? I need more information.'},
+       {de:'Seit wann besteht das denn? Und was ist heute Morgen passiert? Mir fehlen noch Details.',en:'Since when has this been going on? And what happened this morning? I\'m missing some details.'},
+       {de:'Danke für die klare Information, Frau Sharma. Bleiben Sie bei ihm, ich komme sofort.',en:'Thank you for the clear information, Ms Sharma. Stay with him, I\'m coming straight away.'}]}
+ ]};
+ROOM.physio={
+ intro:{setting:'A rehabilitation session in Hamburg',who:'Frau Schneider is attending a session after a knee injury.',you:'You are Rahul, the physiotherapist leading the session.',colleague:'Frau Lehmann is the supervising therapist you can inform.',
+  notes:['Communication simulation only — it does not score clinical treatment decisions.','If a patient reports discomfort, stop, clarify, and inform the supervising professional.'],
+  open:{de:'Guten Tag.',en:'Hello.'},pname:'Frau Schneider',scene:'schneider'},
+ labels:['Greeting','Explaining','Discomfort','Rephrasing','Summary'],
+ steps:[
+  {prompt:{de:'Begrüßen Sie Frau Schneider und fragen Sie, wie sie sich fühlt.',en:'Greet Frau Schneider and ask how she is feeling.'},
+   opts:[
+    {de:'Hallo. Wir machen heute Übungen für Ihr Knie.',en:'Hello. Today we\'re doing exercises for your knee.',q:1,r:{de:'Ach, schon? Na gut. Das Knie ist heute etwas steif.',en:'Oh, already? Well, alright. My knee is a bit stiff today.'},ev:'You greeted her but did not introduce yourself or ask how she was feeling.'},
+    {de:'Guten Tag, Frau Schneider. Ich bin Rahul Patil, Ihr Physiotherapeut. Wie fühlt sich Ihr Knie heute?',en:'Hello, Frau Schneider. I\'m Rahul Patil, your physiotherapist. How does your knee feel today?',q:2,r:{de:'Guten Tag, Herr Patil. Es geht so. Beim Treppensteigen tut es noch ein bisschen weh.',en:'Hello, Mr Patil. It\'s so-so. It still hurts a little when I climb stairs.'},ev:'You introduced yourself and asked how her knee felt.'},
+    {de:'Setzen Sie sich. Wir fangen sofort an.',en:'Sit down. We\'re starting right away.',q:0,r:{de:'Na, na … nicht so schnell. Ich habe heute Morgen noch Schmerzen beim Gehen.',en:'Hey, not so fast. I still had pain walking this morning.'},ev:'Your opening was a command; it did not greet or introduce.'}],
+   typed:t=>{const i=th(/ich bin|mein name/,t),g=th(/guten tag|hallo|guten morgen/,t),f=th(/wie geht|wie fuehl/,t);return i&&f?2:(i||g||f)?1:0}},
+  {prompt:{de:'Erklären Sie Frau Schneider die Übung: das Bein im Sitzen langsam strecken.',en:'Explain the exercise to Frau Schneider: slowly extending the leg while seated.'},
+   opts:[
+    {de:'Bitte führen Sie eine Extension im Kniegelenk mit isometrischer Anspannung des Quadrizeps durch.',en:'Please perform an extension at the knee joint with isometric tension of the quadriceps.',q:0,r:{de:'Wie bitte? Das habe ich nicht verstanden. Ich versuche es trotzdem … Ich habe dabei Schmerzen.',en:'Pardon? I didn\'t understand that. I\'ll try anyway … I have pain doing this.'},ev:'Your explanation was too technical for the patient to follow.'},
+    {de:'Setzen Sie sich aufrecht hin. Strecken Sie das Bein langsam nach vorne und halten Sie es drei Sekunden. Dann senken Sie es langsam ab. Zehn Wiederholungen, bitte.',en:'Sit upright. Slowly stretch your leg forward and hold it for three seconds. Then lower it slowly. Ten repetitions, please.',q:2,r:{de:'Gut, ich versuche es … Aua. Ich habe dabei Schmerzen.',en:'Alright, I\'ll try … Ouch. I have pain doing that.'},ev:'You explained the exercise in short, ordered steps with speed, hold and repetitions.'},
+    {de:'Strecken Sie das Bein nach vorne und dann wieder nach unten. Zehnmal bitte.',en:'Stretch your leg forward and then down again. Ten times please.',q:1,r:{de:'Ich versuche es … Ich bin nicht sicher, ob ich das richtig mache. Ich habe dabei Schmerzen.',en:'I\'ll try … I\'m not sure I\'m doing it right. I have pain doing that.'},ev:'Your instruction was understandable but did not mention speed, holding or posture.'}],
+   typed:t=>{let n=0;[/setzen sie sich|sitzen|aufrecht/,/strecken|heben/,/langsam/,/halten|sekunden|zaehlen/,/mal\b|wiederholung/].forEach(r=>{if(th(r,t))n++});if(th(/extension|isometrisch|quadrizeps/,t))n--;return n>=3?2:n>=1?1:0}},
+  {prompt:{de:'Frau Schneider hat Schmerzen angegeben. Wie reagieren Sie?',en:'Frau Schneider reported pain. How do you respond?'},
+   opts:[
+    {de:'Bitte hören Sie kurz auf. Wo genau spüren Sie den Schmerz, und wie stark ist er?',en:'Please stop for a moment. Where exactly do you feel the pain, and how strong is it?',q:2,r:{de:'Vorne am Knie. Ziemlich stark, ungefähr 6 von 10.',en:'At the front of the knee. Quite strong, about 6 out of 10.'},ev:'You asked her to stop and asked where the pain was and how strong.',after:{de:'Und die Übung … soll ich das Bein also hochheben und dann fallen lassen?',en:'And the exercise … so I should lift my leg and then let it drop?'}},
+    {de:'Das ist normal. Machen Sie einfach weiter.',en:'That\'s normal. Just carry on.',q:0,r:{de:'Aber es tut wirklich weh! Ich möchte lieber aufhören.',en:'But it really hurts! I\'d rather stop.'},ev:'You did not stop or clarify the pain; the patient had to insist.',after:{de:'Und die Übung … soll ich das Bein also hochheben und dann fallen lassen?',en:'And the exercise … so I should lift my leg and then let it drop?'}},
+    {de:'Okay, dann machen wir etwas anderes.',en:'Okay, then we\'ll do something else.',q:1,r:{de:'Gut. Aber ich weiß nicht, warum es so wehtut.',en:'Fine. But I don\'t know why it hurts so much.'},ev:'You changed activity but did not ask where the pain was or how strong.',after:{de:'Und die Übung vorhin … soll ich das Bein also hochheben und dann fallen lassen?',en:'And the exercise earlier … so I should lift my leg and then let it drop?'}}],
+   typed:t=>{const s=th(/aufhoeren|stopp|pause|halt|unterbrech/,t),a=th(/\bwo\b|wie stark|welche/,t)&&th(/\?/,t);return s&&a?2:(s||a)?1:0}},
+  {prompt:{de:'Die Patientin hat die Anleitung missverstanden. Erklären Sie es anders.',en:'The patient misunderstood the instruction. Explain it differently.'},
+   opts:[
+    {de:'Ich habe es doch schon erklärt. Bein heben und senken.',en:'I\'ve already explained it. Raise and lower the leg.',q:1,r:{de:'Entschuldigung … ich verstehe es immer noch nicht richtig.',en:'Sorry … I still don\'t quite understand it.'},ev:'You repeated the instruction instead of rephrasing it.'},
+    {de:'Nein, nicht fallen lassen. Senken Sie das Bein ganz langsam ab, wie in Zeitlupe. Wir machen es zusammen.',en:'No, don\'t drop it. Lower your leg very slowly, like slow motion. We\'ll do it together.',q:2,r:{de:'Ah, jetzt verstehe ich. Langsam absenken. Danke.',en:'Ah, now I understand. Lower it slowly. Thank you.'},ev:'You corrected the misunderstanding and rephrased the instruction with a clear image (“wie in Zeitlupe”).'},
+    {de:'Ja, genau so.',en:'Yes, exactly like that.',q:0,r:{de:'Okay, dann lasse ich es einfach fallen.',en:'Okay, then I\'ll just let it drop.'},ev:'You confirmed the misunderstanding, so the patient kept the wrong idea.'}],
+   typed:t=>{let n=0;[/nicht fallen|nein/,/langsam|zeitlupe|vorsichtig/,/zusammen|zeige|vormachen|ich mache/].forEach(r=>{if(th(r,t))n++});return n>=2?2:n>=1?1:0}},
+  {col:true,sys:{de:'Fassen Sie das Gespräch zusammen und informieren Sie die zuständige Therapeutin, Frau Lehmann.',en:'Summarise the interaction and inform the supervising therapist, Frau Lehmann.'},prompt:{de:'Was sagen Sie Frau Lehmann?',en:'What do you say to Frau Lehmann?'},handover:true,
+   opts:[
+    {de:'Frau Lehmann, Frau Schneider hatte bei der Übung Schmerzen im Knie.',en:'Frau Lehmann, Frau Schneider had pain in her knee during the exercise.'},
+    {de:'Frau Lehmann, bei Frau Schneider kam es bei der Beinstreckung im Sitzen zu Schmerzen vorne im Knie, Stärke etwa 6 von 10. Ich habe die Übung gestoppt und die Anweisung noch einmal langsam erklärt. Können Sie sich das Knie bitte ansehen und mir sagen, wie wir weitermachen?',en:'Frau Lehmann, Frau Schneider had pain at the front of the knee during seated leg extension, about 6 out of 10. I stopped the exercise and explained the instruction again slowly. Could you please look at the knee and tell me how we continue?'},
+    {de:'Es gab ein Problem mit der Patientin. Ich weiß nicht genau, was los ist.',en:'There was a problem with the patient. I don\'t know exactly what\'s going on.'}],
+   cr:[{de:'Das ist mir zu ungenau. Wer ist die Patientin, und was ist passiert?',en:'That\'s too vague for me. Who is the patient and what happened?'},
+       {de:'Danke. Wie stark waren die Schmerzen, und was haben Sie dann gemacht?',en:'Thanks. How strong was the pain, and what did you do then?'},
+       {de:'Danke für die klare Zusammenfassung, Herr Patil. Ich schaue mir das Knie gleich an.',en:'Thank you for the clear summary, Mr Patil. I\'ll look at the knee right away.'}]}
+ ]};
+/* sort option q for handover steps from elements */
+['nurse','physio'].forEach(k=>ROOM[k].steps.forEach(s=>{if(s.handover){s.opts.forEach(o=>{o.el=elems(k,o.de);o.q=elQ(cnt(o.el))});}}));
+const DEFAULT_PATH={nurse:[1,1,1,0],physio:[1,2,0,0,0]};
+
+/* ===== Cohort roster ===== */
+const NURSE_N='Ananya Sharma,Meera Nair,Aleena Thomas,Reshma Joseph,Sneha Pillai,Anjali Menon,Divya Krishnan,Neha Varghese,Priya Das,Lakshmi Iyer,Fathima Beevi,Sruthi Mohan,Deepa George,Jisha Abraham,Anitha Kumar,Remya Nambiar,Sonia Mathew,Kavya Reddy,Pooja Verma,Aswathy Raj,Merin Jacob,Shalini Rao,Rekha Pillai,Teena Philip,Nimisha Das,Bincy Samuel,Harsha Patel,Ritu Singh,Swati Kulkarni'.split(',');
+const PHYS_N='Rahul Patil,Arjun Rao,Vikram Singh,Karthik Subramanian,Rohan Mehta,Aditya Joshi,Siddharth Nair,Manoj Kumar,Nikhil Shetty,Abhishek Gupta,Varun Reddy,Amit Desai,Sanjay Iyer,Gautam Menon,Tejas Kulkarni,Pranav Bhat,Harish Pillai,Jithin Thomas,Anand Krishnan'.split(',');
+const SEED={
+ nurse:{enr:[1,9,17,24],prog:[5,13,20],b2e:[1,3,9,12,17,24],flag:[0,2,4,6,8,11,14],means:{r:82,l:70,w:78,s:73},dims:[80,67,74,63,66]},
+ physio:{enr:[6,12,16],prog:[0,1,9],b2e:[6,8,12,16],flag:[1,2,5,10,14],means:{r:79,l:75,w:72,s:77},dims:[66,76,69,62,65]}};
+function buildRoster(){
+ const out=[];
+ ['nurse','physio'].forEach(pk=>{
+  const names=pk==='nurse'?NURSE_N:PHYS_N,S=SEED[pk],R=rng(pk==='nurse'?11:77),dimsN=P[pk].dims;
+  names.forEach((nm,i)=>{
+   const status=S.enr.includes(i)?'enrolled':S.prog.includes(i)?'progress':'completed';
+   const base=status!=='enrolled',sr=status==='completed';
+   const j=(m,sp)=>Math.max(55,Math.min(95,Math.round(m+(R()-.5)*sp)));
+   const lang=base?{reading:j(S.means.r,12),listening:j(S.means.l,12),writing:j(S.means.w,12),speaking:j(S.means.s,14)}:null;
+   const sim=sr?dimsN.map((d,k)=>({label:d,score:Math.max(48,Math.min(90,Math.round(S.dims[k]+(R()-.5)*18)))})):null;
+   const L={id:(pk==='nurse'?'N-':'P-')+String(i+1).padStart(2,'0'),name:nm,prof:pk,b2:S.b2e.includes(i)?'enrolled':'completed',status,baseline:base,sr,
+    flagged:base&&S.flag.includes(i),week:1+((i*5+(pk==='nurse'?2:4))%12),lang,sim,live:false};
+   if(sim){const lo=[...sim].sort((a,b)=>a.score-b.score);L.needs=[lo[0].label,lo[1].label]}
+   out.push(L);
+  });
+ });
+ const set=(id,o)=>Object.assign(out.find(x=>x.id===id),o);
+ set('N-01',{week:1,live:true});set('P-01',{week:2,live:true});
+ const arj=out.find(x=>x.id==='P-02');arj.focus='Patient feedback simulation recommended';arj.week=5;
+ return out;
+}
+const ROSTER=buildRoster();
+/* ===== State ===== */
+function newP(k){
+ const p={onboarded:k==='physio',onb:{b2:'completed',focus:'All areas'},
+  bl:{step:0,a:null,b:'',bDone:false,c:null,done:false,loading:false},
+  room:{phase:'intro',step:0,log:[],hist:[],typing:false,showEn:false,draft:'',done:false,voice:true},
+  analysisSeen:false,analysisLoading:false,plan:[0,0,0,0],practice:{},bpSeen:false};
+ if(k==='physio')fillBaseline(p,k);
+ return p;
+}
+function fillBaseline(p,k){const bc=P[k].baseC.o;p.bl={step:2,a:BASE.A.c,b:BASE.B.sample,bDone:true,c:bc.findIndex(o=>o.q===2),done:true,loading:false}}
+let S;
+function init(){S={view:'welcome',prof:'nurse',page:'home',epoch:0,p:{nurse:newP('nurse'),physio:newP('physio')},inst:{page:'overview',f:{prof:'all',status:'all',b2:'all'},sel:null,rep:null},menu:false,modal:null,showBpDetails:false,tab:{}}}
+const cur=()=>S.p[S.prof];
+const stage=p=>p.analysisSeen?3:p.room.done?2:p.bl.done?1:0;
+
+
+/* ===== Text-to-speech (browser Web Speech API; synthetic voice, not recordings) ===== */
+const HAS_TTS=typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+function deVoices(){return HAS_TTS?speechSynthesis.getVoices().filter(v=>/^de([-_]|$)/i.test(v.lang)):[]}
+function ttsOK(){if(!HAS_TTS)return false;const all=speechSynthesis.getVoices();return all.length===0||deVoices().length>0}
+function pickVoice(who){const v=deVoices();if(!v.length)return null;
+ const pref=who==='pt-f'||who==='col-f'?/anna|katja|hedda|petra|vicki|female|weiblich|google deutsch/i:/markus|conrad|stefan|yannick|male|google deutsch/i;
+ return v.find(x=>pref.test(x.name))||v[0]}
+function speak(text,who){if(!HAS_TTS)return;try{speechSynthesis.cancel();const clean=String(text).replace(/[„""]/g,'').replace(/^Patient:\s*/,'');const u=new SpeechSynthesisUtterance(clean);u.lang='de-DE';
+ const prof=S&&S.prof,key=who==='col'?'col-f':(who==='pt'&&prof==='physio')?'pt-f':who==='pt'?'pt-m':'pt-m';
+ const v=pickVoice(key);if(v)u.voice=v;u.rate=who==='pt'&&prof==='nurse'?.82:.9;u.pitch=key==='pt-m'?.8:key==='pt-f'?1.1:1;speechSynthesis.speak(u)}catch(_){}}
+function stopSpeech(){if(HAS_TTS)try{speechSynthesis.cancel()}catch(_){}}
+
+/* ===== Icons ===== */
+const IC={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',map:'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14',book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13',chat:'M4 5h16v11H9l-5 4z',chart:'M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-9',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',doc:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',users:'M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 20v-2a4 4 0 0 0-3-3.9M16 3.1a3.5 3.5 0 0 1 0 6.8',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',bulb:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-2-4-2 .5-1.5-1L15 4h-4l-.5 2.5-1.5 1L7 7 5 11l2 1v2l-2 1 2 4 2-.5 1.5 1L11 22h4l.5-2.5 1.5-1 2 .5 2-4-2-1z',check:'M5 12l5 5 9-10',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',play:'M7 4l13 8-13 8z',swap:'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',x:'M6 6l12 12M18 6L6 18',flag:'M5 21V4M5 4h11l-2 4 2 4H5',arrow:'M5 12h14M13 6l6 6-6 6',print:'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',route:'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6'};
+const ic=(n,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]||''}"/></svg>`;
+
+/* ===== Small UI helpers ===== */
+const demoTag=(t)=>`<span class="tag-demo">${t||'Demonstration data'}</span>`;
+const pt=(k)=>k==='lan'?'<span class="pt lan">Lanstitute</span>':k==='dro'?'<span class="pt dro">Dronafy</span>':'<span class="pt inf">Infiniqo</span>';
+function mrow(label,val,opt){opt=opt||{};const b=opt.kind?{k:opt.kind}:band(val);return `<div class="mrow"><div>${esc(label)}</div><div class="bar" role="img" aria-label="${esc(label)} ${val} out of 100"><i class="${b.k}" style="width:${val}%"></i></div><div class="v">${val}</div></div>`}
+function statusRows(list){return list.map(([l,s])=>`<div class="row between" style="padding:9px 0;border-bottom:1px solid #EEF1F5"><span>${esc(l)}</span><span class="chip ${sChip(s)}">${esc(s)}</span></div>`).join('')}
+function handoff(st){ // st: 0 none,1 blueprint prepared,2 room ready,3 evidence captured,4 analysis generated
+ const L=['Blueprint prepared','Situation Room ready','Evidence captured','Analysis generated'];
+ return `<div class="hand" aria-label="Simulated integration status">${L.map((l,i)=>`<span class="st ${st>i?'on':''}"><i>${st>i?'✓':''}</i>${l}</span>${i<3?'<span class="ar">›</span>':''}`).join('')}<span class="sp"></span><span class="tag-demo">Simulated integration</span></div>`}
+
+/* ===== Analysis from room evidence ===== */
+function analyse(k,h){
+ const q=i=>h[i].q,last=h[h.length-1],e=last.el?cnt(last.el):0,R=Math.round,cl=v=>Math.min(88,R(v));
+ let ind;
+ if(k==='nurse')ind=[cl(58+12*(q(1)+q(2))/2),cl(48+12*q(1)+4*q(0)),cl(56+10*(h.reduce((a,x)=>a+x.q,0)/h.length)),cl(45+16*q(2)+4*q(1)),40+8*e];
+ else ind=[cl(50+14*q(1)+4*q(0)),cl(58+12*(q(2)+q(3))/2),cl(46+16*q(2)+4*q(0)),cl(44+18*q(3)+3*q(1)),40+8*e];
+ const dims=P[k].dims,items=dims.map((d,i)=>({label:d,score:ind[i]}));
+ const rm=ROOM[k],steps=rm.steps;
+ const missing=Object.keys(EL[k]).filter(x=>!(last.el||{})[x]).map(x=>EL[k][x].l),covered=Object.keys(EL[k]).filter(x=>(last.el||{})[x]).map(x=>EL[k][x].l);
+ // evidence trail
+ const ev=[],stepEv=(i)=>{const s=steps[i],x=h[i];let t;
+  if(s.handover)t=x.q===2?`Your message covered ${covered.length===5?'all five':'most'} key elements: ${covered.join(', ')}.`:`Your message covered: ${covered.length?covered.join('; '):'none of the key elements'}. Missing: ${missing.join('; ')}.`;
+  else t=(s.opts.find(o=>o.q===x.q)||s.opts[0]).ev;
+  ev.push({mark:x.q===2?'ok':'warn',text:t,quote:x.text})};
+ if(k==='nurse'){stepEv(0);ev.splice(1,0,{mark:'info',text:'Patient reported dizziness when standing up.'});stepEv(1);ev.push({mark:'info',text:'Patient introduced new information: worse since this morning, vision briefly goes dark.'});stepEv(2);stepEv(3)}
+ else{stepEv(0);stepEv(1);ev.push({mark:'info',text:'Patient reported pain during the exercise.'});stepEv(2);ev.push({mark:'info',text:'Patient misunderstood the instruction (“lift the leg and let it drop”).'});stepEv(3);stepEv(4)}
+ const SP=k==='nurse'?['Introduced yourself and opened the visit politely','Asked a relevant clarification question','Acknowledged the new information and followed protocol','Passed on a clear, complete handover']
+  :['Greeted and introduced yourself warmly','Explained the exercise in clear, ordered steps','Stopped and clarified the pain report','Rephrased the instruction clearly','Gave a complete summary to the supervising therapist'];
+ const DP=k==='nurse'?['Introduce yourself by name and role at the start of a visit','Ask when a symptom started and what else is happening','Acknowledge new information straight away and say you will inform a colleague','Structure a concise handover: symptom, start, change, current status, request']
+  :['Introduce yourself and ask how the patient is feeling','Explain exercises in short steps with speed, hold and repetitions','When a patient reports pain: stop, then ask where and how strong','Rephrase instead of repeating, and correct misunderstandings gently','Summarise: patient, exercise, pain, what you did, what you need'];
+ let strengths=[],dev=[];h.forEach((x,i)=>{if(x.q===2)strengths.push(SP[i]);else dev.push({i,q:x.q,t:DP[i]})});
+ dev.sort((a,b)=>a.q-b.q);dev=dev.slice(0,3).map(d=>d.t);
+ if(!strengths.length)strengths=['Completed the full scenario and kept the conversation going'];
+ if(!dev.length)dev=['Keep practising spontaneous responses in new scenarios'];
+ strengths=strengths.slice(0,3);
+ // narrative
+ let n;
+ if(k==='nurse'){const U=ind[0];n=(U>=75?'You demonstrate a good foundation in German comprehension. ':'Understanding patient statements remains a development area. ')
+  +(q(1)===2?'In the simulation you understood the patient\'s initial concern and asked a relevant follow-up question. ':'In the simulation you engaged with the patient\'s initial concern, but did not ask the follow-up question that would have drawn out more detail. ')
+  +(q(2)===2?'You responded well when new information appeared. ':'Your response to the new information could be clearer and more protocol-aware. ')
+  +(e>=5?'Your handover included all the key information. ':`Your handover did not include all relevant information (missing: ${missing.join('; ')}). `)
+  +'More practice in structured professional communication is recommended.'}
+ else n=(q(1)===2?'You gave a clear, step-by-step exercise explanation. ':'Your exercise explanation could be clearer and more structured. ')
+  +(q(2)===2?'When the patient reported pain you stopped and clarified. ':'When the patient reported pain, stopping and asking where and how strong would strengthen your response. ')
+  +(q(3)===2?'You rephrased the misunderstood instruction effectively. ':'When the patient misunderstood, a fresh rephrasing rather than repetition is recommended. ')
+  +(e>=5?'Your summary to the supervising therapist was complete. ':`Your summary did not include everything relevant (missing: ${missing.join('; ')}). `)
+  +'More practice in explaining and rephrasing is recommended.';
+ const lowest=[...items].sort((a,b)=>a.score-b.score);
+ return {ind:items,ev,strengths,dev,missing,covered,e,narrative:n,lowest,min:lowest[0].score};
+}
+const AN=(k)=>{const p=S.p[k];return p.room.done?analyse(k,p.room.hist):null};
+
+/* ===== Room engine ===== */
+function startRoom(){const k=S.prof,p=cur(),r=p.room,rm=ROOM[k];r.phase='play';r.step=0;r.hist=[];r.done=false;r.log=[{who:'sys',de:'Scene: '+rm.intro.setting+'. '+rm.intro.who,en:null},{who:'pt',name:rm.intro.pname,de:rm.intro.open.de,en:rm.intro.open.en}];r.typing=false;render();if(r.voice)speak(rm.intro.open.de,'pt')}
+function sendResponse(mode,idx){
+ const k=S.prof,p=cur(),r=p.room;if(r.busy||r.done)return;
+ r.busy=true;
+ const rm=ROOM[k],st=rm.steps[r.step];let text,q,opt,el;
+ if(mode==='opt'){opt=st.opts[idx];text=opt.de;q=opt.q;el=opt.el}
+ else{text=(r.draft||'').trim();if(text.length<3){r.busy=false;return}if(st.handover){el=elems(k,text);q=elQ(cnt(el))}else q=st.typed(text);opt=st.opts.find(o=>o.q===q)||st.opts[0]}
+ r.hist.push({step:r.step,mode,text,q,el,optIdx:idx});
+ r.log.push({who:'you',name:P[k].first,de:text,en:mode==='opt'?opt.en:null});
+ r.draft='';
+ const list=[];
+ if(st.handover){const c=st.cr[q];list.push({who:'col',name:k==='nurse'?'Frau Keller (am Telefon)':'Frau Lehmann (Supervisorin)',de:c.de,en:c.en})}
+ else{list.push({who:'pt',name:rm.intro.pname,de:opt.r.de,en:opt.r.en});if(opt.after)list.push({who:'pt',name:rm.intro.pname,de:opt.after.de,en:opt.after.en})}
+ const nxt=rm.steps[r.step+1];
+ if(nxt&&nxt.line)list.push({who:'pt',name:rm.intro.pname,de:nxt.line.de,en:nxt.line.en});
+ if(nxt&&nxt.sys)list.push({who:'sys',de:nxt.sys.de,en:nxt.sys.en,sysTr:true});
+ const ep=S.epoch;
+ (function go(){
+  if(!list.length){r.typing=false;r.busy=false;r.step++;if(r.step>=rm.steps.length){r.done=true;r.phase='done'}render();return}
+  r.typing=true;render();
+  setTimeout(()=>{if(ep!==S.epoch)return;const m=list.shift();r.log.push(m);r.typing=false;render();if(r.voice&&(m.who==='pt'||m.who==='col'))speak(m.de,m.who);setTimeout(()=>{if(ep===S.epoch)go()},m.who==='sys'?50:350)},950);
+ })();
+}
+function rebuildLog(k,p){const rm=ROOM[k],r=p.room;r.log=[{who:'sys',de:'Scene: '+rm.intro.setting+'. '+rm.intro.who,en:null},{who:'pt',name:rm.intro.pname,de:rm.intro.open.de,en:rm.intro.open.en}];
+ r.hist.forEach((x,i)=>{const st=rm.steps[i],opt=st.opts[x.optIdx];r.log.push({who:'you',name:P[k].first,de:x.text,en:opt.en});
+  if(st.handover){const c=st.cr[x.q];r.log.push({who:'col',name:'Kollegin',de:c.de,en:c.en})}else{r.log.push({who:'pt',name:rm.intro.pname,de:opt.r.de,en:opt.r.en});if(opt.after)r.log.push({who:'pt',name:rm.intro.pname,de:opt.after.de,en:opt.after.en})}})}
+function ff(k,level){
+ const p=S.p[k];p.onboarded=true;fillBaseline(p,k);S.prof=k;S.view='student';
+ if(level==='baseline'){S.page='b-results';return}
+ if(level==='blueprint'){S.page='blueprint';return}
+ const rm=ROOM[k];p.room={phase:'done',step:rm.steps.length,log:[],hist:DEFAULT_PATH[k].map((oi,i)=>{const st=rm.steps[i],o=st.opts[oi];return {step:i,mode:'opt',text:o.de,q:o.q,el:o.el,optIdx:oi}}),typing:false,showEn:false,draft:'',done:true,voice:true};
+ rebuildLog(k,p);
+ if(level==='room'){S.page='room';return}
+ p.analysisSeen=true;p.bpSeen=true;S.page='analysis';
+}
+
+/* ===== Roster with live overlay ===== */
+function roster(){
+ return ROSTER.map(L=>{
+  let o=Object.assign({},L);
+  if(L.live){const k=L.prof,p=S.p[k],an=AN(k);o.baseline=p.bl.done;o.sr=p.room.done;o.status=o.sr?'completed':o.baseline?'progress':'enrolled';
+   o.lang=o.baseline?P[k].lang:null;o.sim=an?an.ind:null;o.flagged=!!(an&&an.min<78);o.needs=an?[an.lowest[0].label,an.lowest[1].label]:null;o.an=an;o.comm=o.baseline?P[k].comm:null}
+  if(!o.baseline)o.focus='Invited — not started';
+  else if(!o.sr)o.focus=o.focus||(o.prof==='physio'?'Exercise explanation simulation pending':'First Situation Room pending');
+  else if(o.flagged)o.focus=o.needs&&/colleague/.test(o.needs[0])?'Additional handover practice recommended':'Additional practice recommended: '+(o.needs?o.needs[0]:'');
+  else o.focus='On track';
+  if(o.flagged&&!o.sr&&!o.focus)o.focus='Additional practice recommended';
+  return o;
+ });
+}
+function kpis(R){const n=R.length,nur=R.filter(x=>x.prof==='nurse').length,b=R.filter(x=>x.baseline).length,s=R.filter(x=>x.sr).length,f=R.filter(x=>x.flagged).length;
+ return {n,nur,phy:n-nur,b,s,f,bp:Math.round(100*b/n),sp:Math.round(100*s/n)}}
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+const initials=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+/* ===== Welcome ===== */
+function pageWelcome(){
+ const k=S.prof;
+ return `<section class="hero">
+  <div class="row" style="margin-bottom:18px"><span class="pt lan">Lanstitute</span><span class="pt dro">Dronafy</span><span class="pt inf">Infiniqo</span><span class="tag-demo" style="margin-left:6px">Proposed programme · demonstration prototype</span></div>
+  <h1>Beyond B2: German Healthcare Readiness</h1>
+  <p class="sub">You have learnt German. Now practise using it in the healthcare situations you are preparing for.</p>
+  <p class="sup">A continued practice programme for nurses and physiotherapists preparing to work in Germany. Keep your German active, experience realistic healthcare interactions and understand what you need to improve.</p>
+  <div class="row" style="align-items:stretch;margin-bottom:26px;max-width:780px">
+   <button class="pcard ${k==='nurse'?'on':''}" data-act="setprof" data-a="nurse"><h3>Nursing</h3><p>Home-care visits, patient conversations, handovers to colleagues.</p></button>
+   <button class="pcard ${k==='physio'?'on':''}" data-act="setprof" data-a="physio"><h3>Physiotherapy</h3><p>Explaining exercises, patient feedback, rephrasing instructions.</p></button>
+  </div>
+  <div class="hero-vis" aria-hidden="true"><div class="hv"><div class="row between"><span class="t">Situation Room · preview</span><span class="pt inf">Infiniqo</span></div><div class="m p"><div class="t">Herr Becker</div>Mir ist schwindelig, wenn ich aufstehe.</div><div class="m y"><div class="t" style="color:#9FB2CF">You</div>Seit wann haben Sie diesen Schwindel?</div><div class="m p"><div class="t">Herr Becker</div>Seit gestern Abend. Heute Morgen ist es schlimmer.</div><div class="row" style="margin-top:10px"><span class="chip teal">Evidence captured</span><span class="chip">Analysed by Dronafy</span></div></div></div>
+  <div class="row"><button class="btn" data-act="enterStudent" style="font-size:16px;padding:14px 26px">Explore as a student</button>
+  <button class="btn sec" data-act="enterInst" style="font-size:16px;padding:14px 26px">Explore as Lanstitute</button></div>
+ </section>
+ <section class="band" style="background:#fff">
+  <div class="steps3">
+   <div class="s3"><div class="no">1</div><h3>Practise German</h3><p class="mute small">Short retention activities keep your reading, listening, writing and speaking active after B2.</p></div>
+   <div class="s3"><div class="no">2</div><h3>Experience healthcare situations</h3><p class="mute small">Step into interactive Situation Rooms and respond in German as the conversation unfolds.</p></div>
+   <div class="s3"><div class="no">3</div><h3>Understand your readiness gaps</h3><p class="mute small">Get evidence-based feedback and a development plan — kept separate for language and communication.</p></div>
+  </div>
+ </section>
+ <section class="band" style="padding-top:10px"><div class="grid g3" style="max-width:1000px;margin:0 auto">
+  <div class="card"><div class="row between"><h3>Lanstitute</h3>${pt('lan')}</div><p class="mute small" style="margin:0">Your learning partner. Owns the learner relationship and the programme.</p></div>
+  <div class="card"><div class="row between"><h3>Dronafy</h3>${pt('dro')}</div><p class="mute small" style="margin:0">Assessment and learner intelligence: finds gaps, designs your next practice, analyses your performance.</p></div>
+  <div class="card"><div class="row between"><h3>Infiniqo</h3>${pt('inf')}</div><p class="mute small" style="margin:0">Interactive Situation Rooms: the realistic healthcare experiences you practise in.</p></div>
+ </div></section>
+ <section class="band" style="background:var(--navy);color:#fff"><p class="quote">B2 is not the end of your German journey. Keep your German active. Practise the healthcare situations you are preparing for. Understand what you need to improve.</p>
+ <p class="center" style="text-align:center;margin-top:20px"><button class="link" style="color:#8FE0D4" data-act="howItWorks">How the programme works (for Lanstitute)</button></p>
+ <p class="small" style="text-align:center;color:#8EA2C2;margin:18px auto 0;max-width:720px">Demonstration prototype with fictional data and simulated integrations. Not a clinical education course, an official CEFR assessment, a licensing assessment or a guarantee of employment.</p></section>`;
+}
+
+/* ===== Student shell ===== */
+const SNAV=[['home','Home','home'],['programme','My programme','map'],['practice','German practice','book'],['rooms','Situation Rooms','chat'],['performance','My performance','chart'],['plan','My development plan','list'],['profile','My readiness profile','doc']];
+const PAGE2NAV={onboard:'home','b-intro':'programme',baseline:'programme','b-results':'programme',blueprint:'rooms',room:'rooms',analysis:'performance','next-bp':'plan'};
+function studentShell(inner){
+ const k=S.prof,pr=P[k],p=cur(),act=PAGE2NAV[S.page]||S.page;
+ const side=`<nav class="side" aria-label="Student navigation"><div class="who row" style="gap:10px;flex-wrap:nowrap"><div class="avatar">${initials(pr.name)}</div><div><div style="color:#fff;font-weight:600;font-size:14px">${pr.name}</div><div class="xs" style="color:#8EA2C2">${pr.role} · B2 completed</div></div></div>
+ ${SNAV.map(([id,l,i])=>`<button class="nav-i ${act===id?'on':''}" data-act="go" data-a="${id}">${ic(i)}<span>${l}</span>${(id==='home'&&nextAction(p).dot)?'<span class="dot"></span>':''}</button>`).join('')}</nav>`;
+ return `<div class="shell">${side}<main class="main">${inner}</main></div>`;
+}
+function nextAction(p){const s=stage(p);
+ if(!p.onboarded)return {t:'Confirm your details',go:'onboard',dot:1};
+ if(s===0)return {t:'Complete your baseline readiness check',b:'Start my baseline assessment',go:'b-intro',dot:1};
+ if(s===1&&!p.room.done)return {t:p.bpSeen?'Enter your recommended Situation Room':'See your starting profile and recommended Situation Room',b:p.bpSeen?'Enter Situation Room':'See my recommended Situation Room',go:p.bpSeen?'room':'b-results',dot:1};
+ if(s===2)return {t:'Review what your Situation Room revealed',b:'View my Dronafy analysis',go:'analysis',dot:1};
+ return {t:'Work through your two-week development plan',b:'View my development plan',go:'plan',dot:0};
+}
+function journeyBar(p){const s=stage(p),pc=p.plan.filter(x=>x===2).length;
+ const st=[s>=1,p.plan[0]===2||p.plan[1]===2||Object.keys(p.practice).length>0||s>=2&&false,s>=2,s>=3&&pc>=1,false];
+ const labels=['Baseline','Practise','Experience','Improve','Readiness review'];
+ const done=[s>=1,Object.keys(p.practice).length>0||s>=2,s>=2,s>=3&&pc>=1,false];
+ let curI=done.findIndex(x=>!x);if(curI<0)curI=4;
+ return `<div class="journey">${labels.map((l,i)=>`<div class="jn ${done[i]?'done':i===curI?'cur':''}">${l}</div>`).join('')}</div>`}
+
+/* ===== Onboarding ===== */
+function pageOnboard(){
+ const k=S.prof,p=cur(),pr=P[k];
+ return `<div class="crumb">Welcome</div><h1>Welcome, ${pr.first}</h1>
+ <div class="card navy" style="margin:14px 0 20px"><p style="font-family:var(--serif);font-size:20px;margin:0">Congratulations on completing B2. Your next step is to keep using German and practise the conversations and situations you may encounter in a German healthcare workplace.</p></div>
+ <div class="grid g32"><div class="card"><h3>Your programme</h3>
+  <dl class="kv" style="grid-template-columns:150px 1fr"><dt>Learner</dt><dd>${pr.name} ${demoTag('Fictional learner')}</dd></dl>
+  <dl class="kv" style="grid-template-columns:150px 1fr"><dt>Institute</dt><dd>Lanstitute</dd></dl>
+  <dl class="kv" style="grid-template-columns:150px 1fr"><dt>Programme</dt><dd>Beyond B2 · 12 weeks (illustrative)</dd></dl>
+  <dl class="kv" style="grid-template-columns:150px 1fr"><dt>Goal</dt><dd>Prepare for a ${pr.role.toLowerCase()} role in Germany</dd></dl>
+  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+  <h3>Confirm your details</h3>
+  <div class="grid g3" style="margin-top:10px">
+   <div><label class="f">Profession</label><select data-bind="prof"><option value="nurse" ${k==='nurse'?'selected':''}>Nurse</option><option value="physio" ${k==='physio'?'selected':''}>Physiotherapist</option></select></div>
+   <div><label class="f">B2 status</label><select data-bind="onb.b2"><option value="completed" ${p.onb.b2==='completed'?'selected':''}>Completed</option><option value="enrolled" ${p.onb.b2==='enrolled'?'selected':''}>Currently enrolled</option></select></div>
+   <div><label class="f">Preferred practice focus (optional)</label><select data-bind="onb.focus">${['All areas','Patient communication','Professional communication','Listening','Speaking'].map(o=>`<option ${p.onb.focus===o?'selected':''}>${o}</option>`).join('')}</select></div>
+  </div>
+  <div style="margin-top:22px"><button class="btn" data-act="onbDone">Continue to my dashboard</button></div></div>
+ <div class="card flat"><h3>What this programme is</h3><p class="small">Continued German practice in profession-specific situations, with feedback and a development plan.</p><h3>What it is not</h3><p class="small mute">A nursing or physiotherapy course, a clinical competency certification, an official CEFR exam, a registration assessment or a guarantee of employment.</p></div></div>`;
+}
+
+/* ===== Home ===== */
+function pageHome(){
+ const k=S.prof,p=cur(),pr=P[k],s=stage(p),na=nextAction(p);
+ const done=[s>=1,Object.keys(p.practice).length>0||s>=2,s>=2,s>=3&&p.plan.some(x=>x===2),false].filter(Boolean).length;
+ const recent=[];
+ if(s>=3)recent.push('Reviewed your Dronafy analysis');if(s>=2)recent.push('Completed the Situation Room: '+ROOM[k].intro.setting);
+ Object.keys(p.practice).forEach(id=>{const a=PRACTICE[k].find(x=>x.id===id);if(a)recent.push('Practised: '+a.t)});
+ if(s>=1)recent.push('Completed your baseline readiness check');recent.push('Invitation from Lanstitute to join Beyond B2');
+ return `<div class="crumb">Home</div>
+ <div class="row between" style="margin-bottom:6px"><h1 style="margin:0">Guten Tag, ${pr.first}</h1><span class="chip teal">Week ${pr.week} of 12</span></div>
+ <p class="mute">${pr.label} · B2 completed · Lanstitute · Beyond B2</p>
+ <div class="card" style="border-left:5px solid var(--teal);margin:16px 0">
+  <div class="small b" style="color:var(--teal-d)">Your next step</div><h2 style="margin:4px 0 12px">${na.t}</h2>
+  ${na.b?`<div class="row"><button class="btn" data-act="go" data-a="${na.go}">${na.b}</button><button class="btn sec" data-act="go" data-a="programme">Explore programme</button></div>`:`<button class="btn" data-act="go" data-a="${na.go}">Continue</button>`}
+  ${k==='physio'&&s===1?'<p class="small mute" style="margin:12px 0 0">Your baseline was completed in week 1. <button class="link" data-act="retake">Retake the baseline (demo)</button></p>':''}
+ </div>
+ <div class="card"><div class="row between"><h3>Your programme journey</h3><span class="small mute">${done} of 5 stages reached</span></div><div style="margin-top:14px">${journeyBar(p)}</div>
+  <p class="small mute" style="margin:16px 0 0">Beyond B2 continues after your language course and is built around your profession.</p></div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><h3>Upcoming Situation Room</h3>${s>=1?`<p class="b" style="margin-bottom:4px">${pr.bp.title}</p><p class="small mute">${pr.bp.ctx} · ${pr.bp.focus}</p><button class="btn sec sm" data-act="go" data-a="${p.bpSeen||s>=2?'room':'blueprint'}">${s>=2?'Open Situation Room':'See blueprint'}</button>`:`<p class="mute small">Selected for you after your baseline, based on what Dronafy finds you would benefit from practising.</p><span class="chip">${ic('lock',13)} Available after baseline</span>`}</div>
+  <div class="card"><h3>Recent activity</h3><ul style="margin:6px 0 0;padding-left:18px" class="small">${recent.slice(0,4).map(x=>`<li style="margin:5px 0">${esc(x)}</li>`).join('')}</ul></div></div>`;
+}
+
+/* ===== Programme ===== */
+function pageProgramme(){
+ const k=S.prof,p=cur(),pr=P[k],w=pr.week;
+ const ms=[[1,'Baseline readiness check','Dronafy profile and first blueprint'],[2,'First Situation Room','Feedback and development plan'],[3,'Targeted practice','Listening, questions, handovers'],[5,'Second Situation Room','Adapted to your earlier evidence'],[8,'Progress check','Compare against your baseline'],[9,'Third Situation Room','Increased complexity'],[12,'Readiness review','Your readiness development profile']];
+ return `<div class="crumb">My programme</div><h1>Your Beyond B2 programme</h1>
+ <p class="mute" style="max-width:700px">Twelve weeks of profession-specific practice after B2. The shape below is illustrative: a full curriculum is not part of this prototype.</p>
+ <div class="card" style="margin:16px 0"><h3>The loop you will go round</h3>
+  <div class="loop" style="margin-top:10px">
+   <div class="lp">${pt('lan')}<b>Invited</b>Lanstitute invites you</div><div class="lp">${pt('dro')}<b>Assessed</b>Baseline and gap analysis</div><div class="lp">${pt('dro')}<b>Blueprint</b>Your next practice is designed</div>
+   <div class="lp">${pt('inf')}<b>Situation Room</b>You respond in German</div><div class="lp">${pt('dro')}<b>Analysed</b>Evidence, feedback, plan</div></div></div>
+ <div class="card"><div class="row between"><h3>Twelve-week outline</h3>${demoTag('Illustrative outline')}</div>
+  ${ms.map(([wk,t,d])=>`<div class="todo ${wk<w?'done':''}"><div class="ck">${wk<w?ic('check',14):''}</div><div style="flex:1"><div class="b">Week ${wk}: ${t}</div><div class="small mute">${d}</div></div>${wk===w?'<span class="chip amber">You are here</span>':''}</div>`).join('')}</div>`;
+}
+
+/* ===== German practice ===== */
+function pagePractice(){
+ const k=S.prof,p=cur();
+ return `<div class="crumb">German practice</div><h1>Keep your German active</h1><p class="mute" style="max-width:680px">Short activities across reading, listening, writing and speaking, set in healthcare contexts. Try the two sample activities; the others are previews.</p>
+ <div class="grid g2" style="margin-top:16px">${PRACTICE[k].map(a=>`<div class="card"><div class="row between"><span class="chip steel">${a.skill}</span>${p.practice[a.id]?'<span class="chip teal">Completed</span>':a.kind==='prev'?'<span class="chip">Preview</span>':`<span class="small mute">${a.min} min</span>`}</div><h3 style="margin-top:10px">${a.t}</h3>
+  ${a.kind==='prev'?'<p class="small mute">Coming in a future version.</p>':`<button class="btn sec sm" data-act="openPractice" data-a="${a.id}">${p.practice[a.id]?'Practise again':'Start activity'}</button>`}</div>`).join('')}</div>`;
+}
+
+/* ===== Situation Rooms list ===== */
+function pageRooms(){
+ const k=S.prof,p=cur(),pr=P[k],s=stage(p);
+ const others=k==='nurse'?[['Medication round conversation','Ward round'],['Admission interview','Hospital ward']]:[['Gait training instructions','Rehabilitation clinic'],['Progress discussion with a patient','Outpatient clinic']];
+ return `<div class="crumb">Situation Rooms</div><h1>Situation Rooms</h1><p class="mute" style="max-width:680px">Interactive healthcare situations delivered by Infiniqo. Each one is selected for you by Dronafy from what your evidence shows.</p>
+ <div class="card" style="margin:16px 0;border:2px solid var(--teal)"><div class="row between"><span class="chip teal">Recommended for you</span>${pt('inf')}</div><h2 style="margin:10px 0 4px">${pr.bp.title}</h2><p class="mute small">${pr.bp.ctx} · ${pr.bp.focus}</p>
+ ${s===0?`<span class="chip">${ic('lock',13)} Complete your baseline first</span>`:s>=2?`<div class="row"><span class="chip teal">Completed</span><button class="btn sec sm" data-act="go" data-a="analysis">View analysis</button></div>`:`<button class="btn" data-act="go" data-a="${p.bpSeen?'room':'blueprint'}">${p.bpSeen?'Enter Situation Room':'See blueprint'}</button>`}</div>
+ <div class="grid g2">${others.map(o=>`<div class="card flat"><span class="chip">Preview</span><h3 style="margin-top:10px">${o[0]}</h3><p class="small mute">${o[1]} · Coming in a future version</p></div>`).join('')}</div>`;
+}
+
+/* ===== Baseline ===== */
+function pageBIntro(){
+ return `<div class="crumb"><button data-act="go" data-a="home">Home</button> › Baseline</div><div class="card" style="max-width:780px"><span class="pt dro">Dronafy</span>
+ <h1 style="margin-top:10px">Let's understand how ready you feel using German in a healthcare setting.</h1>
+ <p>The baseline has two parts:</p><ol class="small" style="line-height:1.8"><li><b>German retention check</b> — short reading, listening/comprehension, writing and speaking-style tasks.</li><li><b>Professional communication check</b> — short profession-specific situations.</li></ol>
+ <div class="note">This is not another B2 exam and does not replace clinical assessment. It helps identify where you would benefit from practice. The full baseline would take about 8–10 minutes; this demo uses a 3-task subset (2–3 minutes).</div>
+ <div style="margin-top:20px"><button class="btn" data-act="startBaseline">Start baseline</button></div></div>`;
+}
+function pageBaseline(){
+ const k=S.prof,p=cur(),b=p.bl,n=b.step;
+ if(b.loading)return `<div class="card" style="max-width:560px;margin:40px auto;text-align:center;padding:44px"><div class="spin"></div><h2>Baseline submitted</h2><p class="mute">Dronafy is analysing your responses and building your starting profile…</p>${demoTag('Simulated analysis')}</div>`;
+ let body='';
+ if(n===0){const A=BASE.A;body=`<h3>Task A · Listening / comprehension</h3><div class="lis"><button class="play" data-act="playA" aria-label="Play">${ic('play',22)}</button><div style="flex:1;min-width:200px"><div class="b">Patient statement</div><div class="wave">${Array.from({length:34},(_,i)=>`<i style="height:${6+Math.abs(Math.sin(i*1.7))*20}px"></i>`).join('')}</div></div></div>
+  ${(()=>{const pl=S.tab.A||0,ok=ttsOK();return `<p class="xs mute" style="margin:10px 0 6px">${ok?'Press play to hear the patient. This is a synthetic German voice from your browser, not a recording.':'No German voice is available in this browser, so the transcript is shown instead.'}${pl?` Played ${pl}×.`:''}</p>`+((S.tab.showA||!ok)?`<div class="card flat" style="margin:6px 0 12px"><div class="small mute" style="margin-bottom:4px">Transcript</div><p style="margin:0;font-size:17px;font-family:var(--serif)">„${A.tr}"</p></div>`:'<button class="link small" data-act="showTrA">Show transcript</button>')})()}
+  <p class="b" style="margin-top:14px">${A.q}</p>${A.o.map((o,i)=>`<button class="opt ${b.a===i?'sel':''}" data-act="bA" data-a="${i}">${o.de}</button>`).join('')}
+  <details class="dt"><summary>English help</summary><div class="small">${esc(A.qen)}<br>${A.o.map(o=>'• '+esc(o.en)).join('<br>')}</div></details>`}
+ if(n===1){const B=BASE.B;body=`<h3>Task B · Spoken response (typed in this prototype)</h3><div class="card flat" style="margin:10px 0"><p style="margin:0 0 4px;font-family:var(--serif);font-size:17px">${B.q}</p><span class="small mute">${B.qen}</span></div>
+  <label class="f" for="bB">Type what you would say in German</label><textarea id="bB" ${b.bDone?'readonly':''} placeholder="Ich verstehe …">${esc(b.b)}</textarea>
+  <div class="row" style="margin-top:10px">${b.bDone?'':`<button class="btn sm" data-act="bBsubmit">Submit response</button><button class="btn sec sm" data-act="bBsample">Use sample response</button>`}</div>
+  <p class="xs mute" style="margin-top:8px">In a live version, this task may support recorded speech and pronunciation analysis, subject to technical validation. Nothing is recorded here.</p>
+  ${b.bDone?(()=>{const e=evalB(b.b);return `<div class="card" style="margin-top:12px;border-left:4px solid var(--teal)"><div class="row between"><b>Dronafy feedback</b>${demoTag('Simulated rule-based check')}</div>${[['empathy','Acknowledged the patient\'s worry'],['ask','Asked what the worry is'],['offer','Offered information or referred to the doctor']].map(([x,l])=>`<div class="small" style="margin:6px 0">${e[x]?'<span class="chip teal">✓</span>':'<span class="chip amber">Not yet</span>'} ${l}</div>`).join('')}</div>`})():''}`}
+ if(n===2){const C=P[k].baseC;body=`<h3>Task C · Professional communication</h3><div class="card flat" style="margin:10px 0"><span class="small mute">The patient says:</span><p style="margin:4px 0 0;font-family:var(--serif);font-size:18px">„${C.prompt}"</p></div><p class="b">${C.q}</p>
+  ${C.o.map((o,i)=>`<button class="opt ${b.c===i?'sel':''}" data-act="bC" data-a="${i}">${o.de}</button>`).join('')}
+  <details class="dt"><summary>English help</summary><div class="small"><i>${esc(C.promptEn)}</i><br>${C.o.map(o=>'• '+esc(o.en)).join('<br>')}</div></details>`}
+ const can=n===0?b.a!==null:n===1?b.bDone:b.c!==null;
+ return `<div class="crumb"><button data-act="go" data-a="home">Home</button> › Baseline assessment</div>
+ <div class="card" style="max-width:780px"><div class="row between"><span class="pt dro">Dronafy</span><span class="small b">Task ${n+1} of 3</span></div><div class="prog" style="margin:10px 0 20px"><i style="width:${(n+1)/3*100}%"></i></div>${body}
+ <div class="row between" style="margin-top:22px"><button class="btn sec" data-act="bBack" ${n===0?'disabled':''}>Back</button>${n<2?`<button class="btn" data-act="bNext" ${can?'':'disabled'}>Next</button>`:`<button class="btn" data-act="bSubmit" ${can?'':'disabled'}>Submit baseline</button>`}</div></div>`;
+}
+function baselineBlock(k){
+ const pr=P[k],p=S.p[k],b=p.bl,Cq=pr.baseC.o[b.c];
+ const eB=evalB(b.b);
+ return `<div class="card"><div class="row between"><h3>Your German retention profile</h3>${demoTag()}</div><p class="small mute">Scores are shown out of 100 and are illustrative. They are kept separate from your Situation Room evidence and are not an official CEFR result.</p>
+  ${mrow('Reading',pr.lang.reading)}${mrow('Listening',pr.lang.listening)}${mrow('Writing',pr.lang.writing)}${mrow('Speaking',pr.lang.speaking)}</div>
+ <div class="card" style="margin-top:16px"><div class="row between"><h3>Professional communication indicators</h3>${demoTag()}</div>${statusRows(pr.comm)}</div>
+ <div class="card" style="margin-top:16px;border-left:5px solid var(--teal)"><div class="row between"><h3>What Dronafy sees</h3>${pt('dro')}</div><p style="font-size:16px">${pr.baseInsight}</p>
+  <details class="dt"><summary>How your baseline responses fed this</summary><div class="small"><p>Scores above are fixed demonstration data. Your actual responses are summarised here to show how evidence would feed the profile:</p>
+  <ul><li>Task A (listening): ${b.a===BASE.A.c?'correct answer selected':'a different answer was selected'}</li><li>Task B (spoken-style response): ${cnt(eB)} of 3 communication elements present</li><li>Task C (professional choice): ${Cq.q===2?'a clarifying, referring response chosen':'a response that did not clarify the patient\'s concern'}</li></ul></div></details></div>`;
+}
+function pageBResults(){
+ const k=S.prof,pr=P[k],p=cur();
+ return `<div class="crumb"><button data-act="go" data-a="home">Home</button> › Baseline results</div><div class="row between"><h1 style="margin:0">Your starting profile</h1><span class="pt dro">Dronafy</span></div><p class="mute">Separate dimensions, not a single score. Here is where you are starting from.</p>
+ ${baselineBlock(k)}
+ <div class="row" style="margin-top:20px"><button class="btn" data-act="goBlueprint">See my recommended Situation Room</button><button class="btn sec" data-act="go" data-a="performance">View all results</button></div>`;
+}
+
+/* ===== Blueprint ===== */
+function blueprintCard(b,opts){opts=opts||{};
+ return `<div class="bp"><div class="bp-h"><div><div class="xs" style="opacity:.85">Simulation blueprint</div><div style="font-family:var(--serif);font-size:21px">${b.title}</div></div>${demoTag(opts.tag||'Illustrative')}</div><div class="bp-b"><dl style="margin:0">
+ ${[['Profession',opts.prof],['Target context',b.ctx],['Language level','B2 practice'],['Primary focus',b.focus],['Secondary focus',b.sec],['Scenario',b.scen],['New information',b.newinfo],['Learner actions',b.actions],['Evidence to capture',b.evid],['Evaluation',b.evalu]].filter(r=>r[1]).map(r=>`<div class="kv"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl></div></div>`}
+function pageBlueprint(){
+ const k=S.prof,pr=P[k],b=pr.bp;
+ return `<div class="crumb"><button data-act="go" data-a="home">Home</button> › Recommended Situation Room</div>
+ <div class="row between"><h1 style="margin:0">Your next practice experience has been selected for you</h1></div>
+ <p class="mute" style="max-width:760px;margin-top:8px">Dronafy identified that you would benefit from practising ${k==='nurse'?'follow-up questions and responding to new patient information':'explaining exercises and rephrasing instructions'}. It has created a simulation blueprint for your next Situation Room.</p>
+ <div style="margin:14px 0">${handoff(1)}</div>
+ <div class="grid g32"><div>${blueprintCard(b,{prof:pr.label})}
+  <div class="sw"><span class="box" style="background:var(--teal-l);color:var(--teal-d)">Dronafy blueprint</span><span class="pipe"></span><span class="box" style="background:var(--ind-l);color:var(--ind)">Infiniqo Situation Room</span></div>
+  <div class="row" style="justify-content:center"><button class="btn" data-act="enterRoom" style="padding:13px 28px;font-size:16px">Enter Situation Room</button></div></div>
+ <div><div class="card"><h3>Why was this recommended?</h3><p class="small">${b.why}</p><div class="small b" style="margin:12px 0 6px">Gaps found in your baseline</div>${pr.gaps.map(g=>`<div style="margin:4px 0"><span class="chip amber">Needs practice</span> ${g}</div>`).join('')}
+  <div class="small b" style="margin:14px 0 6px">Skills you will practise</div><ul class="small" style="margin:0;padding-left:18px">${b.skills.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <div class="small b" style="margin:14px 0 6px">Evidence that will be captured</div><ul class="small" style="margin:0;padding-left:18px">${b.captures.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <details class="dt" ${S.showBpDetails?'open':''}><summary>Blueprint details <span class="chip ind" style="margin-left:6px">For Lanstitute stakeholders</span></summary><div class="small">
+   <dl style="margin:0">${[['Blueprint ID',b.id+' (illustrative)'],['Scenario type','Branching, ' +b.dec+' decision points'],['Response types','Choice or free text in German'],['Rubric dimensions',b.rubric.join('; ')],['Evidence events','Choices, typed text, branch history, translation use'],['Content review','Clinical/physiotherapy content review by a qualified expert — proposed'],['Handoff','Dronafy → Infiniqo AXON — integration to be validated']].map(r=>`<div class="kv" style="grid-template-columns:120px 1fr"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl></div></details></div></div>`;
+}
+
+/* ===== Room ===== */
+function sceneSVG(kind){
+ if(kind==='becker')return `<svg viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of an elderly patient seated in an armchair at home"><rect width="600" height="180" fill="#DCE6EC"/><rect y="132" width="600" height="48" fill="#C8B79D"/><rect x="40" y="26" width="120" height="86" rx="4" fill="#F4F8FA" stroke="#B9C7D1" stroke-width="4"/><path d="M100 26v86M40 69h120" stroke="#B9C7D1" stroke-width="3"/><rect x="430" y="80" width="90" height="52" rx="4" fill="#B08968"/><rect x="440" y="132" width="8" height="30" fill="#8A6A4E"/><rect x="502" y="132" width="8" height="30" fill="#8A6A4E"/><rect x="455" y="64" width="24" height="16" rx="3" fill="#fff"/><rect x="250" y="70" width="150" height="82" rx="26" fill="#7C9BAA"/><rect x="236" y="104" width="30" height="48" rx="12" fill="#6D8B9A"/><rect x="384" y="104" width="30" height="48" rx="12" fill="#6D8B9A"/><rect x="290" y="96" width="70" height="56" rx="12" fill="#6B7F95"/><circle cx="325" cy="82" r="22" fill="#E8C4A0"/><path d="M303 78a22 20 0 0 1 44 0c-6-8-14-11-22-11s-16 3-22 11z" fill="#C9CFD6"/><circle cx="318" cy="84" r="2" fill="#3b3b3b"/><circle cx="332" cy="84" r="2" fill="#3b3b3b"/><path d="M319 94q6 4 12 0" stroke="#8a5a44" stroke-width="2" fill="none"/><rect x="300" y="140" width="50" height="22" rx="6" fill="#4A5B73"/></svg>`;
+ return `<svg viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a patient seated on a therapy bench in a rehabilitation room"><rect width="600" height="180" fill="#E2EEE9"/><rect y="138" width="600" height="42" fill="#B9C7BF"/><rect x="60" y="30" width="110" height="70" rx="4" fill="#fff" stroke="#B9CBC3" stroke-width="3"/><path d="M80 80l20-24 20 14 24-30" stroke="#0E9F8E" stroke-width="4" fill="none"/><rect x="240" y="96" width="210" height="30" rx="8" fill="#5E7D8A"/><rect x="258" y="126" width="10" height="36" fill="#4A6370"/><rect x="424" y="126" width="10" height="36" fill="#4A6370"/><rect x="290" y="56" width="46" height="54" rx="14" fill="#C2576B"/><circle cx="313" cy="42" r="19" fill="#EBC9A6"/><path d="M294 40a19 19 0 0 1 38 0c-5-9-12-12-19-12s-14 3-19 12z" fill="#8C6A4A"/><circle cx="307" cy="44" r="2" fill="#3b3b3b"/><circle cx="319" cy="44" r="2" fill="#3b3b3b"/><rect x="316" y="92" width="92" height="16" rx="8" fill="#3E5C76" transform="rotate(8 316 92)"/><rect x="396" y="108" width="14" height="44" rx="6" fill="#EBC9A6"/><rect x="328" y="92" width="14" height="48" rx="6" fill="#3E5C76"/><circle cx="560" cy="150" r="12" fill="#0E9F8E" opacity=".25"/></svg>`;
+}
+function pageRoom(){
+ const k=S.prof,p=cur(),r=p.room,pr=P[k],rm=ROOM[k],st=rm.steps[r.step];
+ const hd=`<div class="crumb"><button data-act="go" data-a="rooms">Situation Rooms</button> › ${pr.roomTitle}</div><div class="row between"><h1 style="margin:0">${pr.roomTitle}</h1><div class="row"><span class="pt inf">Infiniqo · AXON</span><span class="tag-demo">Simulated</span></div></div>`;
+ if(r.phase==='intro')return hd+`<div style="margin:14px 0">${handoff(2)}</div><div class="grid g2"><div class="card"><div class="scene" style="height:200px">${sceneSVG(rm.intro.scene)}</div><h3 style="margin-top:16px">${rm.intro.setting}</h3><p>${rm.intro.who} ${rm.intro.you}</p><p class="small mute">${rm.intro.colleague}</p><button class="btn" data-act="startRoom">Begin scenario</button></div>
+ <div class="card"><h3>How this works</h3><ul class="small" style="padding-left:18px;line-height:1.7"><li>The conversation is in German. Show English translations if you need help.</li><li>Choose a response or type your own. The patient reacts to what you say.</li><li>There is no pass or fail: Dronafy analyses your choices afterwards.</li></ul><div class="note amber">${rm.intro.notes.join(' ')}</div></div></div>`;
+ const ctx=`<div class="card"><h3>Context</h3><p class="small"><b>${rm.intro.setting}.</b> ${rm.intro.who}</p><p class="small mute">${rm.intro.colleague}</p>
+  <div class="row between" style="margin:12px 0 6px"><span class="small b">Show English</span><button class="toggle ${r.showEn?'on':''}" data-act="toggleEn" aria-label="Toggle English" aria-pressed="${r.showEn}"></button></div>
+  ${ttsOK()?`<div class="row between" style="margin:8px 0 6px"><span class="small b">Play voices automatically</span><button class="toggle ${r.voice?'on':''}" data-act="toggleVoice" aria-label="Toggle automatic voices" aria-pressed="${r.voice}"></button></div><div class="xs mute">Synthetic German voices from your browser, not recordings.</div>`:'<div class="xs mute" style="margin-top:8px">No German browser voice found; lines are shown as text.</div>'}<div class="small b" style="margin:12px 0 4px">Progress</div><div class="steps-d">${rm.steps.map((_,i)=>`<i class="${i<r.step||r.done?'d':i===r.step?'c':''}"></i>`).join('')}</div><div class="xs mute">${r.done?'Scenario complete':rm.labels[r.step]+' · step '+(r.step+1)+' of '+rm.steps.length}</div>
+  <div class="note" style="margin-top:14px">${rm.intro.notes[0]}</div></div>`;
+ const log=r.log.map((m,i)=>{
+  if(m.who==='sys')return `<div class="msg sys"><div class="bub">${esc(m.de)}${m.en&&m.sysTr?`<div class="en">${r.showEn||m.show?esc(m.en):`<button class="trlink" data-act="tr" data-a="${i}">Show translation</button>`}</div>`:''}</div></div>`;
+  const cls=m.who==='you'?'you':m.who==='col'?'col':'pt',showE=r.showEn||m.show;
+  const lis=(m.who==='pt'||m.who==='col')&&ttsOK()?` <button class="trlink" data-act="say" data-a="${i}" aria-label="Listen to this line">▶ Listen</button>`:'';
+  return `<div class="msg ${cls}"><div class="who">${esc(m.name||'')}${lis}</div><div class="bub">${esc(m.de)}${m.en?`<div class="en">${showE?esc(m.en):`<button class="trlink" data-act="tr" data-a="${i}" style="${m.who==='you'?'color:#9FC3F0':''}">Show translation</button>`}</div>`:''}</div></div>`}).join('')+(r.typing?'<div class="typing" aria-label="typing"><i></i><i></i><i></i></div>':'');
+ let resp='';
+ if(r.done){const an=analyse(k,r.hist);
+  resp=`<div class="resp" style="background:var(--teal-l)"><div class="row between"><h3 style="margin:0">Scenario completed</h3><span class="chip teal">Evidence captured</span></div>
+  <div class="grid g2" style="margin-top:12px"><div><div class="small b">Decisions you made</div><ol class="small" style="padding-left:18px;margin:6px 0">${r.hist.map(x=>`<li style="margin:4px 0">${esc(clip(x.text,70))}${x.mode==='text'?' <span class="chip" style="font-size:10px">typed</span>':''}</li>`).join('')}</ol></div>
+  <div><div class="small b">Strengths</div><ul class="small" style="padding-left:18px;margin:6px 0">${an.strengths.slice(0,2).map(x=>`<li>${x}</li>`).join('')}</ul><div class="small b">To develop</div><ul class="small" style="padding-left:18px;margin:6px 0">${an.dev.slice(0,2).map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+  <div style="margin-top:12px"><button class="btn" data-act="toAnalysis">View my Dronafy analysis</button></div></div>`}
+ else{
+  resp=`<div class="resp"><div class="b" style="margin-bottom:2px">${esc(st.prompt.de)}</div><div class="small mute" style="margin-bottom:10px">${r.showEn?esc(st.prompt.en):'<button class="trlink" data-act="toggleEn">Show English</button>'}</div>
+  ${st.opts.map((o,i)=>`<button class="opt" data-act="opt" data-a="${i}" ${r.busy?'disabled':''}>${esc(o.de)}${r.showEn?`<span class="en">${esc(o.en)}</span>`:''}</button>`).join('')}
+  <label class="f" for="draft" style="margin-top:12px">Or type your own response in German</label><textarea id="draft" placeholder="Ihre Antwort …" ${r.busy?'disabled':''}>${esc(r.draft)}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn sm" data-act="sendText" ${r.busy?'disabled':''}>Send</button><span class="xs mute">Typed responses are checked with simple demonstration rules.</span></div></div>`}
+ return hd+`<div style="margin:12px 0">${handoff(r.done?3:2)}</div><div class="room"><div><div class="scene">${sceneSVG(rm.intro.scene)}<div class="tl"><span class="chip">${rm.intro.pname}</span></div></div><div class="chat"><div class="log" id="log">${log}</div>${resp}</div></div><div>${ctx}</div></div>`;
+}
+
+/* ===== Analysis ===== */
+function analysisBody(k){
+ const pr=P[k],p=S.p[k],an=analyse(k,p.room.hist),b=pr.lang;
+ const pairs=k==='nurse'?[['Listening',b.listening,'Understanding patient statements',an.ind[0].score],['Speaking',b.speaking,'Responding to new information',an.ind[3].score]]:[['Listening',b.listening,'Understanding patient feedback',an.ind[1].score],['Speaking',b.speaking,'Giving clear exercise instructions',an.ind[0].score]];
+ return `<div style="margin:12px 0">${handoff(4)}</div>
+ <div class="note amber">All scores and feedback are illustrative demonstration data from a simulated evaluation. They are not validated measures of clinical competence or an official language result.</div>
+ <div class="card" style="margin-top:16px;border-left:5px solid var(--teal)"><div class="row between"><h3>In summary</h3>${pt('dro')}</div><p style="font-size:16px;margin:0">${an.narrative}</p></div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><div class="row between"><h3>Simulation communication evidence</h3>${demoTag()}</div><p class="xs mute">Based on what you did in this Situation Room only.</p>${an.ind.map(x=>mrow(x.label,x.score)).join('')}</div>
+  <div class="card"><div class="row between"><h3>Baseline German proficiency</h3>${demoTag()}</div><p class="xs mute">From your baseline. Measured separately, on a different basis.</p>${mrow('Reading',b.reading)}${mrow('Listening',b.listening)}${mrow('Writing',b.writing)}${mrow('Speaking',b.speaking)}</div></div>
+ <div class="card" style="margin-top:16px"><h3>Evidence trail from your Situation Room</h3><p class="xs mute">Each point is drawn from your own choices and responses.</p>${an.ev.map(e=>`<div class="ev"><div class="m ${e.mark}">${e.mark==='ok'?'✓':e.mark==='warn'?'!':'i'}</div><div>${esc(e.text)}${e.quote?`<q>„${esc(clip(e.quote,120))}"</q>`:''}</div></div>`).join('')}</div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>What went well</h3><ul style="padding-left:18px;margin:6px 0">${an.strengths.map(x=>`<li style="margin:5px 0">${x}</li>`).join('')}</ul></div>
+  <div class="card"><h3>What to practise next</h3><ul style="padding-left:18px;margin:6px 0">${an.dev.map(x=>`<li style="margin:5px 0">${x}</li>`).join('')}</ul></div></div>
+ <div class="card" style="margin-top:16px"><h3>Baseline and simulation, side by side</h3><p class="small mute">Two different kinds of evidence. They are shown together for context, not combined or averaged.</p>
+  <div class="grid g2"><div><div class="small b" style="margin-bottom:6px">Baseline (language)</div>${pairs.map(x=>`<div class="row between small" style="padding:5px 0"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
+  <div><div class="small b" style="margin-bottom:6px">Simulation (communication in context)</div>${pairs.map(x=>`<div class="row between small" style="padding:5px 0"><span>${x[2]}</span><b>${x[3]}</b></div>`).join('')}</div></div></div>
+ <div class="row" style="margin-top:20px"><button class="btn" data-act="go" data-a="plan">View my development plan</button></div>
+ <p class="disc">Illustrative demonstration data. This is a communication and readiness-development profile, not a certification of clinical competence, official CEFR proficiency, registration eligibility or employment readiness.</p>`;
+}
+function pageAnalysis(){
+ const k=S.prof,p=cur();
+ if(!p.room.done)return `<div class="crumb">My performance</div><div class="card" style="max-width:560px"><h2>Complete your Situation Room first</h2><p class="mute">Your analysis is generated from the evidence your Situation Room captures.</p><button class="btn" data-act="go" data-a="${nextAction(p).go}">${nextAction(p).b||'Continue'}</button></div>`;
+ if(p.analysisLoading)return `<div class="card" style="max-width:560px;margin:40px auto;text-align:center;padding:44px"><div class="spin"></div><h2>Evidence captured</h2><p class="mute">Infiniqo is returning your responses and decisions to Dronafy. Dronafy is generating your analysis…</p><div style="margin-top:10px">${handoff(3)}</div></div>`;
+ return `<div class="crumb">My performance</div><div class="row between"><h1 style="margin:0">What your Situation Room revealed</h1><span class="pt dro">Dronafy</span></div>`+analysisBody(k);
+}
+function pagePerformance(){
+ const k=S.prof,p=cur(),s=stage(p);
+ if(s===0)return `<div class="crumb">My performance</div><h1>My performance</h1><div class="card" style="max-width:600px"><span class="chip">${ic('lock',13)} Locked</span><p class="mute" style="margin-top:10px">Your performance view appears once you complete your baseline. It keeps language results and Situation Room evidence separate.</p><button class="btn" data-act="go" data-a="b-intro">Start my baseline assessment</button></div>`;
+ return `<div class="crumb">My performance</div><h1>My performance</h1><p class="mute">Language and communication evidence, kept separate.</p><h2 style="font-size:22px;margin-top:18px">Baseline</h2>${baselineBlock(k)}
+ <h2 style="font-size:22px;margin-top:28px">Situation Room</h2>${p.room.done?(p.analysisSeen?analysisBody(k):`<div class="card"><p>Your Situation Room is complete.</p><button class="btn" data-act="toAnalysis">View my Dronafy analysis</button></div>`):`<div class="card flat"><p class="mute">Your Situation Room evidence will appear here after you complete it.</p><button class="btn sec" data-act="go" data-a="${p.bpSeen?'room':'blueprint'}">Go to Situation Room</button></div>`}`;
+}
+
+/* ===== Plan ===== */
+function nextBlueprintCard(k,an){const pr=P[k],n=pr.next;
+ return blueprintCard({title:n.title,ctx:n.ctx,focus:n.focus,sec:'',scen:n.scen,newinfo:'',actions:'',evid:'Same rubric dimensions; adapted to your earlier evidence',evalu:'Language and communication rubric; content review proposed'},{prof:pr.label,tag:'Preview'})}
+function pagePlan(){
+ const k=S.prof,p=cur(),pr=P[k],s=stage(p),an=AN(k);
+ if(s<2)return `<div class="crumb">My development plan</div><h1>Your next steps</h1><div class="card" style="max-width:620px"><span class="chip">${ic('lock',13)} Locked</span><p class="mute" style="margin-top:10px">Your plan is built from your Situation Room evidence. Complete the baseline and your Situation Room to unlock it.</p><button class="btn" data-act="go" data-a="${nextAction(p).go}">${nextAction(p).b||'Continue'}</button></div>`;
+ const done=p.plan.filter(x=>x===2).length,S3=['Not started','In progress','Completed'],SC=['','steel','teal'];
+ return `<div class="crumb">My development plan</div><div class="row between"><h1 style="margin:0">Your next steps</h1><span class="pt dro">Dronafy</span></div><p class="mute">A simple plan for the next two weeks. Weeks are recommendations, not deadlines.</p>
+ <div class="card" style="margin:16px 0"><div class="row between"><h3>Two-week plan</h3><span class="small mute">${done} of 4 completed</span></div><div class="prog" style="margin:8px 0 6px"><i style="width:${done*25}%"></i></div>
+  ${pr.plan.map((t,i)=>`<div class="todo ${p.plan[i]===2?'done':''}"><button class="ck" data-act="planToggle" data-a="${i}" aria-label="Mark ${p.plan[i]===2?'not completed':'completed'}">${p.plan[i]===2?ic('check',14):''}</button><div style="flex:1;min-width:200px"><div class="b">${t.t}</div><div class="small mute">${t.min} min · ${t.wk}</div></div><span class="chip ${SC[p.plan[i]]}">${S3[p.plan[i]]}</span>
+  ${t.kind==='next'?`<button class="btn sec sm" data-act="viewNext" data-a="${i}">View next simulation</button>`:`<button class="btn sec sm" data-act="startPlan" data-a="${i}">${p.plan[i]===2?'Practise again':'Start practice'}</button>`}</div>`).join('')}</div>
+ <div class="card" style="border-left:5px solid var(--amber-m)"><h3>Why this plan?</h3><p class="small">It is built from your Situation Room evidence: ${an.lowest.slice(0,2).map(x=>`<b>${x.label.toLowerCase()}</b>`).join(' and ')} were the areas with most room to grow${an.missing.length?`, and your ${k==='nurse'?'handover':'summary'} did not include ${an.missing.slice(0,3).join('; ')}`:''}.</p></div>
+ <h2 style="font-size:22px;margin-top:26px">Your next Situation Room</h2><p class="small mute">Dronafy has already drafted the next blueprint from this evidence — the adaptive loop.</p>${nextBlueprintCard(k,an)}
+ <div style="margin-top:12px"><button class="btn sec" data-act="viewNext" data-a="3">Open next blueprint</button></div>`;
+}
+function pageNextBp(){
+ const k=S.prof,an=AN(k),pr=P[k];
+ return `<div class="crumb"><button data-act="go" data-a="plan">My development plan</button> › Next simulation</div><div class="row between"><h1 style="margin:0">${pr.next.title}</h1><span class="chip amber">Preview</span></div>
+ <p class="mute" style="max-width:720px;margin-top:8px">This blueprint is based on your previous Situation Room evidence. The room itself is not part of this prototype.</p>
+ <div style="margin:12px 0">${handoff(1)}</div>${nextBlueprintCard(k,an)}
+ <div class="card" style="margin-top:16px"><h3>Based on your evidence</h3><ul class="small" style="padding-left:18px">${an.lowest.slice(0,2).map(x=>`<li>${x.label}: ${x.score}/100 (illustrative)</li>`).join('')}${an.missing.length?`<li>${k==='nurse'?'Handover':'Summary'} did not include: ${an.missing.join('; ')}</li>`:''}</ul></div>
+ <div class="row" style="margin-top:16px"><button class="btn sec" data-act="go" data-a="plan">Back to my plan</button><span class="chip">Situation Room for this scenario: coming in a future version</span></div>`;
+}
+
+/* ===== Modal (practice) ===== */
+function modalHTML(){
+ const m=S.modal;if(!m)return '';
+ let inner='';
+ if(m.kind==='mcq'){const it=m.set.items[m.qi],last=m.qi===m.set.items.length-1;
+  inner=`<span class="chip steel">${esc(m.set.title)}</span><p class="small mute" style="margin:10px 0">${m.set.intro}</p><div class="card flat" style="margin-bottom:12px"><p style="margin:0 0 ${ttsOK()?'8px':'0'};font-family:var(--serif);font-size:17px">${it.tr}</p>${ttsOK()?`<button class="btn sec sm" data-act="mSay" aria-label="Listen">▶ Listen (synthetic voice)</button>`:''}</div><p class="b">${it.q}</p>
+  ${it.o.map((o,i)=>`<button class="opt ${m.pick!==null?(i===it.c?'ok':i===m.pick?'no':''):''}" data-act="mPick" data-a="${i}" ${m.pick!==null?'disabled':''}>${esc(o)}</button>`).join('')}
+  ${m.pick!==null?`<p class="small">${m.pick===it.c?'Richtig.':'Not quite — the highlighted answer fits best.'}</p><button class="btn" data-act="mNext">${last?'Finish and mark complete':'Next'}</button>`:''}`}
+ if(m.kind==='seq'){const ch=m.set.chips,ord=ch.map((_,i)=>i).sort((a,b)=>((a*3+1)%ch.length)-((b*3+1)%ch.length));
+  inner=`<span class="chip steel">${esc(m.set.title)}</span><p class="small mute" style="margin:10px 0">${m.set.intro}</p>
+  <div class="card flat" style="min-height:60px;margin-bottom:12px">${m.seq.length?m.seq.map((i,n)=>`<div class="small" style="margin:4px 0"><span class="chip teal">${m.set.lab[n]}</span> ${esc(ch[i])}</div>`).join(''):'<span class="small mute">Your sequence appears here.</span>'}</div>
+  ${m.err?'<p class="small" style="color:var(--red)">Not that one yet — think about what a colleague needs first.</p>':''}
+  ${ord.filter(i=>!m.seq.includes(i)).map(i=>`<button class="chipbtn" data-act="mChip" data-a="${i}">${esc(ch[i])}</button>`).join('')}
+  ${m.seq.length===ch.length?`<div style="margin-top:10px"><button class="btn" data-act="mFinish">Finish and mark complete</button></div>`:''}`}
+ if(m.kind==='prev')inner=`<h3>Preview</h3><p class="mute">This activity is coming in a future version.</p>`;
+ return `<div class="modal-bg" data-act="mClose" data-bg="1"><div class="modal" role="dialog" aria-modal="true"><div class="row between" style="margin-bottom:6px"><span class="small mute">Practice · German</span><button class="link" data-act="mClose">Close</button></div>${inner}</div></div>`;
+}
+
+/* ===== Readiness profile report ===== */
+function reportHTML(L){
+ const pr=P[L.prof],an=L.an||(L.live?null:null);
+ return `<div class="rep"><div class="row between"><div><div class="small mute">Beyond B2 · Lanstitute with Dronafy and Infiniqo</div><h2 style="margin:4px 0">Readiness development profile</h2></div>${demoTag('Demonstration data')}</div>
+ <div class="row" style="margin:6px 0 14px"><div class="avatar" style="width:46px;height:46px">${initials(L.name)}</div><div><div class="b" style="font-size:17px">${esc(L.name)}</div><div class="small mute">${pr.label} · ${L.b2==='completed'?'B2 completed':'Currently enrolled in B2'} · Week ${L.week} of 12</div></div></div>
+ <h3>1. German retention profile</h3><p class="xs mute">Baseline check, out of 100. Not an official CEFR result.</p>
+ ${L.lang?mrow('Reading',L.lang.reading)+mrow('Listening',L.lang.listening)+mrow('Writing',L.lang.writing)+mrow('Speaking',L.lang.speaking):'<p class="small mute">Baseline not yet completed.</p>'}
+ <h3 style="margin-top:20px">2. Professional communication indicators (baseline)</h3>${L.comm?statusRows(L.comm):(L.baseline?'<p class="small mute">Available in the learner profile.</p>':'<p class="small mute">Not yet available.</p>')}
+ <h3 style="margin-top:20px">3. Situation Room evidence</h3><p class="xs mute">${pr.label}: indicators from the first Situation Room. Measured separately from language scores.</p>
+ ${L.sim?L.sim.map(x=>mrow(x.label,x.score)).join(''):'<p class="small mute">Situation Room not yet completed.</p>'}
+ ${L.an?`<div class="grid g2"><div><div class="small b">Strengths</div><ul class="small" style="padding-left:18px">${L.an.strengths.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><div class="small b">Development focus</div><ul class="small" style="padding-left:18px">${L.an.dev.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`:(L.needs?`<div class="small"><b>Development focus:</b> ${L.needs.join('; ')}</div>`:'')}
+ <div class="note" style="margin-top:18px"><b>Sharing:</b> this profile is visible to the learner and Lanstitute. Sharing it with employers would require the learner's consent and validated rubrics. <span class="tag-demo">Proposed</span></div>
+ <p class="disc">This profile supports communication and readiness development. It is not a certification of clinical competence, an official CEFR result, a registration assessment or a guarantee of employment. All data shown is fictional demonstration data.</p></div>`;
+}
+function pageProfile(){
+ const k=S.prof,L=roster().find(x=>x.id===P[k].lid);
+ return `<div class="crumb">My readiness profile</div><div class="row between noprint"><h1 style="margin:0">My readiness profile</h1><button class="btn sec sm" data-act="print">${ic('print',15)} Print / save as PDF</button></div><p class="mute noprint">A shareable summary that grows as you complete more of the programme.</p>${reportHTML(L)}`;
+}
+const INAV=[['overview','Overview','grid'],['learners','Learners','users'],['cohorts','Cohorts','chart'],['insights','Readiness insights','bulb'],['reports','Reports','doc'],['how','How it works','route'],['settings','Programme settings','gear']];
+function instShell(inner){
+ const pg=S.inst.page==='profile'?'learners':S.inst.page;
+ return `<div class="shell"><nav class="side" aria-label="Lanstitute navigation"><div class="who row" style="gap:10px;flex-wrap:nowrap"><div class="avatar" style="background:#F6C766">L</div><div><div style="color:#fff;font-weight:600;font-size:14px">Lanstitute</div><div class="xs" style="color:#8EA2C2">Programme manager view</div></div></div>
+ ${INAV.map(([id,l,i])=>`<button class="nav-i ${pg===id?'on':''}" data-act="igo" data-a="${id}">${ic(i)}<span>${l}</span></button>`).join('')}</nav><main class="main">${inner}</main></div>`}
+const PN={nurse:'Nursing',physio:'Physiotherapy'};
+const stChip=s=>s==='completed'?'<span class="chip teal">Completed</span>':s==='progress'?'<span class="chip steel">In progress</span>':'<span class="chip">Enrolled</span>';
+const b2Chip=b=>b==='completed'?'B2 completed':'Currently in B2';
+
+function iOverview(){
+ const R=roster(),K=kpis(R),flagged=R.filter(x=>x.flagged).slice(0,6);
+ const live=[];['nurse','physio'].forEach(k=>{const p=S.p[k],pr=P[k];if(p.analysisSeen)live.push(`${pr.name} viewed Dronafy feedback`);if(p.room.done)live.push(`${pr.name} completed the Situation Room`);if(p.bl.done&&k==='nurse')live.push(`${pr.name} completed the baseline`)});
+ const feed=live.concat(['Arjun Rao: patient feedback simulation recommended','Meera Nair invited to the programme','12 learners received a Situation Room recommendation this week']);
+ return `<div class="row between"><div><h1 style="margin-bottom:6px">Beyond B2 — Healthcare Readiness Programme</h1><p class="mute" style="max-width:760px">Continue supporting your nursing and physiotherapy learners after B2 with profession-specific German practice, interactive simulations and learner readiness insights.</p></div>${demoTag()}</div>
+ <div class="grid g3" style="margin:18px 0">
+  <div class="card kpi"><div class="n">${K.n}</div><div class="l">Learners enrolled</div></div>
+  <div class="card kpi"><div class="n">${K.nur}</div><div class="l">Nursing learners</div></div>
+  <div class="card kpi"><div class="n">${K.phy}</div><div class="l">Physiotherapy learners</div></div>
+  <div class="card kpi"><div class="n">${K.bp}%</div><div class="l">Baseline completion · ${K.b} of ${K.n}</div></div>
+  <div class="card kpi"><div class="n">${K.sp}%</div><div class="l">Situation Room completion · ${K.s} of ${K.n}</div></div>
+  <div class="card kpi" style="border-color:#F4D79C;background:var(--amber-l)"><div class="n" style="color:var(--amber)">${K.f}</div><div class="l">Learners flagged for additional practice</div></div></div>
+ <div class="note" style="margin-bottom:16px">Numbers update live: complete Ananya's or Rahul's journey in the student view and these figures change.</div>
+ <div class="grid g32"><div class="card"><div class="row between"><h3>Learners who may need support</h3><button class="link small" data-act="igo" data-a="learners">All learners</button></div>
+  <table class="t" style="margin-top:8px"><tbody>${flagged.map(x=>`<tr class="cl" data-act="iprofile" data-a="${x.id}"><td><b>${esc(x.name)}</b><div class="xs mute">${PN[x.prof]}</div></td><td class="small">${esc(x.focus)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>Recent activity</h3><ul class="small" style="padding-left:18px;line-height:1.7;margin:6px 0 0">${feed.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+ <div class="card" style="margin-top:16px"><div class="row between"><h3>Why this matters to Lanstitute</h3><span class="tag-demo">Proposed · to be validated</span></div>
+  <div class="grid g3" style="margin-top:10px">
+   <div><div class="b small">A reason to stay</div><p class="small mute">Learners keep practising with Lanstitute after B2, so the relationship does not end at the exam.</p></div>
+   <div><div class="b small">A differentiated offer</div><p class="small mute">Profession-specific simulations and evidence-based feedback that a general language course does not provide.</p></div>
+   <div><div class="b small">Teacher insight</div><p class="small mute">Teachers see who needs support and exactly where, so classroom time can target it.</p></div></div>
+  <p class="small" style="margin:8px 0 0"><b>Possible commercial models</b> (pricing not defined): paid post-B2 programme, premium add-on to B2 courses, alumni subscription.</p></div>`;
+}
+function iLearners(){
+ const f=S.inst.f,R=roster().filter(x=>(f.prof==='all'||x.prof===f.prof)&&(f.status==='all'||x.status===f.status)&&(f.b2==='all'||x.b2===f.b2));
+ const sel=(k,opts)=>`<div><label class="f">${opts[0]}</label><select data-bind="inst.f.${k}">${opts[1].map(o=>`<option value="${o[0]}" ${f[k]===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`;
+ return `<h1>Learners</h1><div class="row" style="align-items:flex-end;margin:12px 0">
+  ${sel('prof',['Profession',[['all','All'],['nurse','Nursing'],['physio','Physiotherapy']]])}${sel('status',['Status',[['all','All'],['enrolled','Enrolled'],['progress','In progress'],['completed','Completed']]])}${sel('b2',['German status',[['all','All'],['completed','B2 completed'],['enrolled','Currently enrolled in B2']]])}
+  <div class="small mute" style="padding-bottom:10px">Showing ${R.length} of 48 ${demoTag()}</div></div>
+ <div class="tscroll"><table class="t"><thead><tr><th>Learner</th><th>Profession</th><th>German status</th><th>Programme status</th><th>Baseline</th><th>Situation Room</th><th>Support focus</th></tr></thead><tbody>
+ ${R.length?R.map(x=>`<tr class="cl" data-act="iprofile" data-a="${x.id}"><td><b>${esc(x.name)}</b>${x.live?' <span class="chip ind" style="font-size:10px">Live demo learner</span>':''}</td><td>${PN[x.prof]}</td><td>${b2Chip(x.b2)}</td><td>${stChip(x.status)}</td><td>${x.baseline?'✓':'–'}</td><td>${x.sr?'✓':'–'}</td><td class="small">${x.flagged?'<span class="chip amber">Flag</span> ':''}${esc(x.focus)}</td></tr>`).join(''):'<tr><td colspan="7" class="mute" style="padding:24px">No learners match these filters. Change a filter to see more.</td></tr>'}</tbody></table></div>`;
+}
+function teacherNote(x){
+ if(x.an){const m=x.an.missing;return `${x.name.split(' ')[0]} handled the opening and the patient's concern ${x.an.ind[1]&&x.an.ind[1].score>=70?'confidently':'with some hesitation'}. ${m.length?`The ${x.prof==='nurse'?'handover':'summary'} left out: ${m.slice(0,2).join('; ')}. Suggest practising structured ${x.prof==='nurse'?'handovers':'summaries'} in the next lesson.`:'Keep building on this in new scenarios.'}`}
+ if(!x.baseline)return 'Invited by the teacher; baseline not yet started. Send a reminder after the next class.';
+ if(!x.sr)return `${x.name.split(' ')[0]} completed the baseline. Encourage starting the first Situation Room this week.`;
+ return `${x.name.split(' ')[0]} participates regularly. ${x.flagged?'Suggest extra practice on '+(x.needs?x.needs[0].toLowerCase():'communication')+'.':'On track; no extra support needed now.'}`;
+}
+function iProfile(){
+ const x=roster().find(y=>y.id===S.inst.sel);if(!x)return iLearners();
+ const k=x.prof,pr=P[k],p=x.live?S.p[k]:null;
+ const practiceN=x.live?Object.keys(p.practice).length:(x.baseline?1+(x.week%3):0);
+ const tl=[['Baseline completed',x.baseline],[`German practice activities completed (${practiceN})`,practiceN>0],['Situation Room completed',x.sr],['Feedback viewed',x.live?p.analysisSeen:x.sr],['Next simulation recommended',x.sr]];
+ const planItems=x.live&&x.sr?pr.plan.map((t,i)=>[t.t,p.plan[i]]):x.sr?pr.plan.slice(0,3).map((t,i)=>[t.t,i===0?2:i===1?1:0]):[];
+ const SC=['Not started','In progress','Completed'];
+ return `<div class="crumb"><button data-act="igo" data-a="learners">Learners</button> › ${esc(x.name)}</div>
+ <div class="row between"><div class="row"><div class="avatar" style="width:54px;height:54px;font-size:18px">${initials(x.name)}</div><div><h1 style="margin:0">${esc(x.name)}</h1><div class="mute small">${PN[k]} · ${b2Chip(x.b2)} · Week ${x.week} of 12 · ${demoTag('Fictional learner')}</div></div></div>${x.live?`<button class="btn sec" data-act="viewAs" data-a="${k}">View as student</button>`:''}</div>
+ <div class="row" style="margin:14px 0">${stChip(x.status)}${x.flagged?'<span class="chip amber">Additional practice recommended</span>':''}<span class="chip">${esc(x.focus)}</span></div>
+ <div class="grid g2"><div class="card"><h3>Language profile</h3><p class="xs mute">Baseline, out of 100. Kept separate from simulation evidence.</p>${x.lang?mrow('Reading',x.lang.reading)+mrow('Listening',x.lang.listening)+mrow('Writing',x.lang.writing)+mrow('Speaking',x.lang.speaking):'<p class="small mute">Baseline not yet completed.</p>'}</div>
+ <div class="card"><h3>Situation Room performance indicators</h3><p class="xs mute">Communication evidence from the first simulation. Not clinical competence.</p>${x.sim?x.sim.map(s=>mrow(s.label,s.score)).join(''):'<p class="small mute">First Situation Room not yet completed.</p>'}</div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Programme progress</h3>${tl.map(([l,d])=>`<div class="todo ${d?'done':''}" style="padding:9px 0"><div class="ck" style="width:22px;height:22px">${d?ic('check',12):''}</div><div class="small">${l}</div></div>`).join('')}</div>
+ <div class="card"><h3>Development plan</h3>${planItems.length?planItems.map(([t,s])=>`<div class="row between small" style="padding:8px 0;border-bottom:1px solid #EEF1F5"><span>${t}</span><span class="chip ${['','steel','teal'][s]}">${SC[s]}</span></div>`).join(''):'<p class="small mute">The plan is created after the first Situation Room.</p>'}</div></div>
+ <div class="card" style="margin-top:16px"><div class="row between"><h3>Teacher notes</h3><span class="tag-demo">Sample note</span></div><p class="small" style="margin:6px 0 0">${esc(teacherNote(x))}</p></div>
+ <h2 style="font-size:22px;margin:26px 0 10px">Readiness profile preview</h2>${reportHTML(x)}`;
+}
+function cohortStats(pk){
+ const R=roster().filter(x=>x.prof===pk),b=R.filter(x=>x.baseline),s=R.filter(x=>x.sr);
+ const lang=['reading','listening','writing','speaking'].map(k=>[k[0].toUpperCase()+k.slice(1),avg(b.map(x=>x.lang[k]))]);
+ const dims=P[pk].dims.map((d,i)=>[d,avg(s.map(x=>x.sim[i].score))]);
+ const need={};s.forEach(x=>(x.needs||[]).forEach(n=>need[n]=(need[n]||0)+1));
+ const needs=Object.entries(need).sort((a,c)=>c[1]-a[1]);
+ return {n:R.length,b:b.length,s:s.length,f:R.filter(x=>x.flagged).length,lang,dims,needs,R,bR:b};
+}
+function iCohorts(){
+ const C={nurse:cohortStats('nurse'),physio:cohortStats('physio')};
+ return `<h1>Cohorts</h1><p class="mute" style="max-width:720px">Nursing and physiotherapy side by side. Participation is compared on the same basis; language and simulation measures are kept separate because they are different measures.</p>
+ <div class="grid g2" style="margin-top:16px">${['nurse','physio'].map(k=>{const c=C[k];return `<div class="card"><div class="row between"><h2 style="font-size:24px;margin:0">${PN[k]}</h2>${demoTag()}</div>
+  <div class="grid g3" style="margin:14px 0"><div><div class="kpi n" style="font-family:var(--serif);font-size:28px">${c.n}</div><div class="small mute">enrolled</div></div><div><div style="font-family:var(--serif);font-size:28px">${Math.round(100*c.b/c.n)}%</div><div class="small mute">baseline</div></div><div><div style="font-family:var(--serif);font-size:28px">${Math.round(100*c.s/c.n)}%</div><div class="small mute">Situation Room</div></div></div>
+  <h4>German retention (average, baseline)</h4>${c.lang.map(l=>mrow(l[0],l[1])).join('')}
+  <h4 style="margin-top:14px">Situation Room indicators (average)</h4>${c.dims.map(l=>mrow(l[0],l[1])).join('')}
+  <p class="small" style="margin:8px 0 0"><span class="chip amber">${c.f}</span> flagged for additional practice</p></div>`}).join('')}</div>
+ <p class="disc">Simulation indicators differ by profession and are not directly comparable across the two cohorts. Illustrative demonstration data.</p>`;
+}
+function lineChart(series,labels){
+ const W=640,H=250,m={l:34,r:130,t:14,b:30},mx=Math.max(48,...series.flatMap(s=>s.v)),X=i=>m.l+i*(W-m.l-m.r)/(labels.length-1),Y=v=>H-m.b-(v/mx)*(H-m.t-m.b);
+ const grid=[0,12,24,36,48].map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E6EBF1"/><text x="${m.l-6}" y="${Y(v)+4}" font-size="11" fill="#5B6B82" text-anchor="end">${v}</text>`).join('');
+ const lines=series.map(s=>{const d=s.v.map((v,i)=>`${i?'L':'M'}${X(i)},${Y(v)}`).join(' ');const lx=X(s.v.length-1),ly=Y(s.v[s.v.length-1]);
+  return `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${s.v.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${s.c}" stroke="#fff" stroke-width="2"><title>${s.n}: ${v} learners, ${labels[i]}</title></circle>`).join('')}<text x="${lx+8}" y="${ly+4}" font-size="12" font-weight="600" fill="#142238">${s.n} ${s.v[s.v.length-1]}</text>`}).join('');
+ const xl=labels.map((l,i)=>`<text x="${X(i)}" y="${H-8}" font-size="11" fill="#5B6B82" text-anchor="middle">${l}</text>`).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cumulative baseline and Situation Room completions over cohort weeks">${grid}${lines}${xl}</svg>`}
+function iInsights(){
+ const C={nurse:cohortStats('nurse'),physio:cohortStats('physio')},K=kpis(roster());
+ const lowL=[...C.nurse.lang].sort((a,b)=>a[1]-b[1])[0],pn=C.physio.needs.slice(0,2).map(x=>x[0].toLowerCase());
+ const wGap=roster().filter(x=>x.lang&&x.lang.writing>=78&&x.lang.writing-x.lang.speaking>=8).length;
+ const b=[12,22,29,34,38,40,41,41].slice(0,7).concat([K.b]),s=[0,4,11,19,26,31,34,35].slice(0,7).concat([K.s]);
+ const wk=['W1','W2','W3','W4','W5','W6','W7','W8'];
+ const needsList=k=>C[k].needs.length?C[k].needs.slice(0,4).map(([n,c])=>`<div class="mrow" style="grid-template-columns:minmax(120px,230px) 1fr 40px"><div>${n}</div><div class="bar"><i class="n" style="width:${Math.round(100*c/C[k].s)}%"></i></div><div class="v">${c}</div></div>`).join(''):'<p class="small mute">No completed simulations yet.</p>';
+ return `<div class="row between"><h1 style="margin:0">Readiness insights</h1>${demoTag('Illustrative insights')}</div>
+ <div class="grid g3" style="margin:16px 0">
+  <div class="card" style="border-top:4px solid var(--teal)"><p class="b" style="margin:0 0 4px">Nursing</p><p class="small" style="margin:0">${lowL[0]} is the lowest-scoring German skill in the nursing cohort (average ${lowL[1]}).</p></div>
+  <div class="card" style="border-top:4px solid var(--teal)"><p class="b" style="margin:0 0 4px">Physiotherapy</p><p class="small" style="margin:0">${pn.length?`Learners most often need practice with ${pn.join(' and ')}.`:'Insights appear once simulations are completed.'}</p></div>
+  <div class="card" style="border-top:4px solid var(--amber-m)"><p class="b" style="margin:0 0 4px">Speaking practice</p><p class="small" style="margin:0">${wGap} learners write at least 8 points better than they speak and would benefit from more spontaneous speaking practice.</p></div></div>
+ <div class="grid g2"><div class="card"><h3>German retention by skill</h3><p class="xs mute">Baseline averages. Same scale for both cohorts.</p>
+  ${C.nurse.lang.map((l,i)=>`<div style="margin:12px 0"><div class="small b">${l[0]}</div><div class="mrow" style="margin:4px 0;grid-template-columns:100px 1fr 40px"><div class="xs">Nursing</div><div class="bar"><i class="d" style="width:${l[1]}%"></i></div><div class="v">${l[1]}</div></div><div class="mrow" style="margin:4px 0;grid-template-columns:100px 1fr 40px"><div class="xs">Physiotherapy</div><div class="bar"><i class="s" style="width:${C.physio.lang[i][1]}%"></i></div><div class="v">${C.physio.lang[i][1]}</div></div></div>`).join('')}</div>
+  <div class="card"><h3>Participation over the first weeks</h3><p class="xs mute">Cumulative learners reaching each milestone.</p>${lineChart([{n:'Baseline',v:b,c:'#3B6EA5'},{n:'Situation Room',v:s,c:'#0E9F8E'}],wk)}</div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Most common development needs — Nursing</h3><p class="xs mute">Learners whose two lowest simulation indicators include this area.</p>${needsList('nurse')}</div>
+  <div class="card"><h3>Most common development needs — Physiotherapy</h3><p class="xs mute">Counted the same way.</p>${needsList('physio')}</div></div>
+ <div class="card" style="margin-top:16px"><h3>Situation Room completion by profession</h3>${['nurse','physio'].map(k=>mrow(PN[k],Math.round(100*C[k].s/C[k].n),{kind:'s'})).join('')}<p class="xs mute">Percent of enrolled learners who completed their first Situation Room.</p></div>
+ <p class="disc">Illustrative demonstration data. Language and simulation measures are never combined into one readiness figure.</p>`;
+}
+function iReports(){
+ const R=roster(),comp=R.filter(x=>x.sr);let id=S.inst.rep;if(!id||!comp.find(x=>x.id===id))id=(comp.find(x=>x.id==='N-01')||comp[0]).id;
+ const x=R.find(y=>y.id===id);
+ return `<div class="row between noprint"><h1 style="margin:0">Reports</h1><button class="btn sec sm" data-act="print">${ic('print',15)} Print / save as PDF</button></div>
+ <div class="row noprint" style="margin:12px 0"><div><label class="f">Example learner report</label><select data-bind="inst.rep">${comp.map(y=>`<option value="${y.id}" ${y.id===id?'selected':''}>${esc(y.name)} — ${PN[y.prof]}</option>`).join('')}</select></div></div>${reportHTML(x)}`;
+}
+function iHow(){
+ const st=[['lan','Lanstitute invites its B2 learners','The programme is offered to current B2 learners and B2 graduates.'],['dro','Dronafy assesses and diagnoses','Learners complete a German retention and profession-specific communication baseline.'],['dro','Dronafy designs the simulation blueprint','The platform identifies what the learner should practise next and creates a structured scenario specification.'],['inf','Infiniqo creates the Situation Room','The blueprint becomes an interactive healthcare experience.'],['dro','Dronafy analyses performance','The learner receives feedback, evidence and development recommendations.'],['lan','Lanstitute supports continued readiness','Teachers and administrators see progress and can encourage learners to keep practising.']];
+ return `<h1>How the programme works</h1><p class="mute" style="max-width:720px">Three organisations, clear responsibilities. The learner sees one Lanstitute programme.</p>
+ <div class="card" style="margin:16px 0">${st.map((s,i)=>`<div class="todo"><div class="ck" style="background:${s[0]==='lan'?'var(--navy)':s[0]==='dro'?'var(--teal)':'var(--ind)'};border:0;font-weight:700;width:32px;height:32px">${i+1}</div><div style="flex:1;min-width:220px"><div class="b">${s[1]}</div><div class="small mute">${s[2]}</div></div>${pt(s[0])}</div>`).join('')}</div>
+ <div class="grid g3"><div class="card"><div class="row between"><h3>Lanstitute</h3>${pt('lan')}</div><p class="small mute" style="margin:0">Programme and learner relationship.</p></div><div class="card"><div class="row between"><h3>Dronafy</h3>${pt('dro')}</div><p class="small mute" style="margin:0">Assessment, blueprint, evaluation and analytics.</p></div><div class="card"><div class="row between"><h3>Infiniqo</h3>${pt('inf')}</div><p class="small mute" style="margin:0">Situation Room creation, delivery and interaction evidence.</p></div></div>
+ <details class="dt" style="margin-top:16px"><summary>Assumptions to validate before production <span class="chip amber" style="margin-left:6px">Integration to be validated</span></summary><div class="small"><ul style="line-height:1.7"><li>Infiniqo's Situation Room authoring, branching and evidence-capture capabilities.</li><li>Whether Infiniqo can accept a structured blueprint from Dronafy and return responses, choices and branch history.</li><li>Dronafy's ability to assess the response types and languages involved.</li><li>Validity and reliability of language and communication rubrics, with clinical review of nursing and physiotherapy scenarios.</li><li>Data privacy, learner consent, retention and access permissions.</li><li>Lanstitute's preferred duration, cadence, pricing and teacher involvement.</li><li>Whether the readiness profile may be shared with employers, and under what consent and validation rules.</li></ul></div></details>`;
+}
+function iSettings(){
+ return `<div class="row between"><h1 style="margin:0">Programme settings</h1><span class="chip amber">Preview · illustrative</span></div><p class="mute">Read-only in this prototype. A production version would let Lanstitute configure the programme.</p>
+ <div class="card" style="max-width:640px">${[['Programme length','12 weeks'],['Eligible learners','Current B2 learners and B2 graduates'],['Professions','Nursing, Physiotherapy'],['Teacher involvement','To be defined with Lanstitute'],['Pricing','To be defined with Lanstitute'],['Learner consent for sharing profiles','Required — proposed']].map(r=>`<div class="kv" style="grid-template-columns:220px 1fr"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</div>`;
+}
+function pageInst(){
+ const p=S.inst.page,f={overview:iOverview,learners:iLearners,profile:iProfile,cohorts:iCohorts,insights:iInsights,reports:iReports,how:iHow,settings:iSettings}[p]||iOverview;
+ return instShell(f());
+}
+/* ===== Render ===== */
+function studentPage(){
+ const p=cur();
+ if(!p.onboarded&&S.page!=='onboard')S.page='onboard';
+ const m={onboard:pageOnboard,home:pageHome,programme:pageProgramme,practice:pagePractice,rooms:pageRooms,'b-intro':pageBIntro,baseline:pageBaseline,'b-results':pageBResults,blueprint:pageBlueprint,room:pageRoom,analysis:pageAnalysis,performance:pagePerformance,plan:pagePlan,'next-bp':pageNextBp,profile:pageProfile};
+ const f=m[S.page]||pageHome;
+ if((S.page==='b-results'||S.page==='blueprint'||S.page==='baseline'&&false)&&!p.bl.done){S.page='b-intro';return pageBIntro()}
+ if(S.page==='next-bp'&&!p.room.done){S.page='plan'}
+ return (m[S.page]||pageHome)();
+}
+function topbar(){
+ const stu=S.view==='student',k=S.prof;
+ const tools=`<div class="menu"><button class="tb-btn" data-act="menu" aria-expanded="${S.menu}">Demo tools</button>${S.menu?`<div class="menu-pop"><div class="hd">Jump (${P[k].label}, ${P[k].first})</div>
+  <button data-act="ff" data-a="${k}|baseline">Baseline results</button><button data-act="ff" data-a="${k}|blueprint">Simulation blueprint</button><button data-act="ff" data-a="${k}|room">Situation Room completed</button><button data-act="ff" data-a="${k}|analysis">Analysis and development plan</button>
+  <div class="hd">Both learners</div><button data-act="ffAll">Load Ananya\'s completed journey → Lanstitute dashboard</button><button data-act="toggleBp">${S.showBpDetails?'Hide':'Open'} blueprint details by default</button></div>`:''}</div>`;
+ return `<header class="topbar"><button class="brand" data-act="home0" aria-label="Back to welcome"><span class="brand-mark">B2</span><span class="brand-t">Beyond B2<small>Lanstitute · Dronafy · Infiniqo</small></span></button><span class="sp"></span>
+ ${S.view!=='welcome'?`<div class="seg" role="group" aria-label="Switch view"><button class="${stu?'on':''}" data-act="sview" data-a="student">Student</button><button class="${S.view==='inst'?'on':''}" data-act="sview" data-a="inst">Lanstitute</button></div>`:''}
+ ${stu?`<div class="seg" role="group" aria-label="Profession"><button class="${k==='nurse'?'on':''}" data-act="tprof" data-a="nurse">Nursing</button><button class="${k==='physio'?'on':''}" data-act="tprof" data-a="physio">Physio</button></div>`:''}
+ ${S.view!=='welcome'?tools:''}<button class="tb-btn" data-act="restart">Restart demo</button></header>`;
+}
+function render(){
+ const app=document.getElementById('app'),ae=document.activeElement,fid=ae&&ae.id,ss=ae&&ae.selectionStart,se=ae&&ae.selectionEnd;
+ const strip='<div class="demo-strip">Demonstration prototype · <b>fictional data</b> · <b>simulated integrations</b> — not a live Lanstitute, Dronafy or Infiniqo system</div>';
+ const body=S.view==='welcome'?pageWelcome():S.view==='student'?studentShell(studentPage()):pageInst();
+ app.innerHTML=strip+topbar()+body+modalHTML();
+ if(fid){const e=document.getElementById(fid);if(e&&!e.disabled){e.focus();try{e.setSelectionRange(ss,se)}catch(_){}}}
+ const lg=document.getElementById('log');if(lg)lg.scrollTop=lg.scrollHeight;
+}
+function go(pg){stopSpeech();S.page=pg;S.modal=null;window.scrollTo(0,0);render()}
+function openSet(set,kind,ctx){S.modal=Object.assign({kind,set,qi:0,pick:null,seq:[],err:false},ctx||{});render()}
+function finishModal(){const m=S.modal,p=cur();if(m.planIdx!=null&&m.planIdx>=0)p.plan[m.planIdx]=2;if(m.pid)p.practice[m.pid]=true;S.modal=null;render()}
+
+/* ===== Actions ===== */
+const A={
+ menu(){S.menu=!S.menu;render()},
+ home0(){S.view='welcome';render();window.scrollTo(0,0)},
+ setprof(a){S.prof=a;render()},
+ enterStudent(){S.view='student';S.page=cur().onboarded?'home':'onboard';render();window.scrollTo(0,0)},
+ enterInst(){S.view='inst';S.inst.page='overview';render();window.scrollTo(0,0)},
+ howItWorks(){S.view='inst';S.inst.page='how';render();window.scrollTo(0,0)},
+ sview(a){if(a==='student'){S.view='student';if(!cur().onboarded)S.page='onboard'}else{S.view='inst'}render();window.scrollTo(0,0)},
+ tprof(a){S.prof=a;S.page=cur().onboarded?'home':'onboard';S.modal=null;render()},
+ go(a){go(a)},
+ onbDone(){cur().onboarded=true;go('home')},
+ retake(){const p=cur();p.bl={step:0,a:null,b:'',bDone:false,c:null,done:false,loading:false};S.page='b-intro';render()},
+ startBaseline(){const p=cur();p.bl={step:0,a:null,b:'',bDone:false,c:null,done:false,loading:false};S.tab.A=0;S.tab.showA=false;go('baseline')},
+ playA(){S.tab.A=(S.tab.A||0)+1;speak(BASE.A.tr,'pt');render()},
+ showTrA(){S.tab.showA=true;render()},
+ say(a){const x=cur().room.log[+a];if(x)speak(x.de,x.who)},
+ mSay(){const m=S.modal;if(m&&m.set)speak(m.set.items[m.qi].tr,'pt')},
+ toggleVoice(){const r=cur().room;r.voice=!r.voice;if(!r.voice)stopSpeech();render()},
+ bA(a){cur().bl.a=+a;render()},bC(a){cur().bl.c=+a;render()},
+ bBsample(){cur().bl.b=BASE.B.sample;render()},
+ bBsubmit(){const b=cur().bl;if((b.b||'').trim().length<3)return;b.bDone=true;render()},
+ bBack(){const b=cur().bl;if(b.step>0)b.step--;render()},
+ bNext(){const b=cur().bl;if(b.step<2)b.step++;render()},
+ bSubmit(){const p=cur(),b=p.bl,ep=S.epoch,k=S.prof;b.loading=true;render();setTimeout(()=>{if(ep!==S.epoch)return;b.loading=false;b.done=true;if(S.prof===k&&S.page==='baseline')S.page='b-results';render();window.scrollTo(0,0)},1600)},
+ goBlueprint(){go('blueprint')},
+ enterRoom(){cur().bpSeen=true;go('room')},
+ startRoom(){startRoom()},
+ toggleEn(){const r=cur().room;r.showEn=!r.showEn;render()},
+ tr(a){const m=cur().room.log[+a];if(m)m.show=!m.show;render()},
+ opt(a){sendResponse('opt',+a)},
+ sendText(){sendResponse('text')},
+ toAnalysis(){const p=cur(),ep=S.epoch;if(!p.analysisSeen){p.analysisLoading=true;S.page='analysis';S.modal=null;window.scrollTo(0,0);render();setTimeout(()=>{if(ep!==S.epoch)return;p.analysisLoading=false;p.analysisSeen=true;render()},1600)}else go('analysis')},
+ planToggle(a){const p=cur();p.plan[+a]=p.plan[+a]===2?0:2;render()},
+ startPlan(a){const k=S.prof,p=cur(),t=P[k].plan[+a];if(p.plan[+a]===0)p.plan[+a]=1;openSet(P[k].sets[t.set],t.kind==='mcq'?'mcq':'seq',{planIdx:+a})},
+ viewNext(a){const p=cur();if(p.plan[+a]===0)p.plan[+a]=1;go('next-bp')},
+ openPractice(a){const k=S.prof,x=PRACTICE[k].find(y=>y.id===a);if(x)openSet(x.set,'mcq',{pid:a})},
+ mPick(a){const m=S.modal;m.pick=+a;if(+a===m.set.items[m.qi].c)m.ok=(m.ok||0)+1;render()},
+ mNext(){const m=S.modal;if(m.qi>=m.set.items.length-1)finishModal();else{m.qi++;m.pick=null;render()}},
+ mChip(a){const m=S.modal;if(+a===m.seq.length){m.seq.push(+a);m.err=false}else m.err=true;render()},
+ mFinish(){finishModal()},
+ mClose(a,el,e){if(el.dataset.bg&&e.target!==el)return;S.modal=null;render()},
+ print(){window.print()},
+ igo(a){S.inst.page=a;window.scrollTo(0,0);render()},
+ iprofile(a){S.inst.sel=a;S.inst.page='profile';window.scrollTo(0,0);render()},
+ viewAs(a){S.prof=a;S.view='student';S.page=cur().onboarded?'home':'onboard';window.scrollTo(0,0);render()},
+ ff(a){const [k,l]=a.split('|');S.menu=false;ff(k,l);window.scrollTo(0,0);render()},
+ ffAll(){S.menu=false;ff('nurse','analysis');S.view='inst';S.inst.page='overview';window.scrollTo(0,0);render()},
+ toggleBp(){S.showBpDetails=!S.showBpDetails;S.menu=false;render()},
+ restart(){stopSpeech();const e=S.epoch+1;init();S.epoch=e;window.scrollTo(0,0);render()}
+};
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el){if(S.menu){S.menu=false;render()}return}
+ const act=el.dataset.act;if(act!=='menu'&&S.menu)S.menu=false;
+ if(A[act])A[act](el.dataset.a,el,e);
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='draft')cur().room.draft=t.value;if(t.id==='bB')cur().bl.b=t.value});
+document.addEventListener('change',e=>{const t=e.target,b=t.dataset&&t.dataset.bind;if(!b)return;
+ if(b==='prof'){S.prof=t.value;S.page=cur().onboarded?'home':'onboard'}
+ else if(b.startsWith('onb.'))cur().onb[b.slice(4)]=t.value;
+ else if(b.startsWith('inst.f.'))S.inst.f[b.slice(7)]=t.value;
+ else if(b==='inst.rep')S.inst.rep=t.value;
+ render();
+});
+if(HAS_TTS)speechSynthesis.onvoiceschanged=()=>{if(S.view!=='welcome'&&document.activeElement&&document.activeElement.tagName!=='TEXTAREA')render()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal){S.modal=null;render()}if(e.key==='Enter'&&e.target.id==='draft'&&(e.ctrlKey||e.metaKey)){A.sendText()}});
+init();render();
+</script></body></html>
